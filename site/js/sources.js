@@ -380,6 +380,10 @@
       return (dayOfYear(e.y, e.mo, e.day) - 1 + (e.h * 3600 + e.m * 60 + e.sec) / 86400) / days * 100;
     }
   });
+  numeric('monthPct', 'Month elapsed %', 'Special', {
+    fn: 'monthPct', needs: ['clk'], range: [0, 100], imports: ['Toybox.Time', 'Toybox.Time.Gregorian'],
+    num: function (e) { return (e.day - 1 + (e.h * 3600 + e.m * 60 + e.sec) / 86400) / new Date(e.y, e.mo, 0).getDate() * 100; }
+  });
   numeric('dayOfYear', 'Day of year', 'Special', {
     fn: 'dayOfYearNow', range: [1, 366], imports: ['Toybox.Time', 'Toybox.Time.Gregorian'],
     num: function (e) { return dayOfYear(e.y, e.mo, e.day); }

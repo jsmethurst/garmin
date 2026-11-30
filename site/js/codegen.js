@@ -206,6 +206,13 @@
       code: 'function dayOfYearNow() {\n        var i = Gregorian.info(Time.now(), Time.FORMAT_SHORT);\n        var d = DOY_CUM[i.month - 1] + i.day;\n' +
         '        if (i.month > 2 && ((i.year % 4 == 0 && i.year % 100 != 0) || i.year % 400 == 0)) { d += 1; }\n        return d;\n    }'
     },
+    monthPct: {
+      needs: ['clk'], imports: ['Toybox.Time', 'Toybox.Time.Gregorian'],
+      code: 'function monthPct() {\n        var i = Gregorian.info(Time.now(), Time.FORMAT_SHORT);\n        var dim = 31;\n' +
+        '        if (i.month == 4 || i.month == 6 || i.month == 9 || i.month == 11) {\n            dim = 30;\n        } else if (i.month == 2) {\n' +
+        '            dim = ((i.year % 4 == 0 && i.year % 100 != 0) || i.year % 400 == 0) ? 29 : 28;\n        }\n' +
+        '        var frac = (_clk.hour * 3600 + _clk.min * 60 + _clk.sec) / 86400.0;\n        return ((i.day - 1).toFloat() + frac) / dim * 100.0;\n    }'
+    },
     yearPct: {
       deps: ['dayOfYearNow'], needs: ['clk'], imports: ['Toybox.Time', 'Toybox.Time.Gregorian'],
       code: 'function yearPct() {\n        var y = Gregorian.info(Time.now(), Time.FORMAT_SHORT).year;\n        var days = ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0) ? 366.0 : 365.0;\n' +
