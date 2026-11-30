@@ -183,7 +183,7 @@
     }
     function cap(deg, color) { var pt = arcPoint(el.cx, el.cy, el.r, deg); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(pt[0], pt[1], hw, 0, Math.PI * 2); ctx.fill(); }
     sl.forEach(function (c, i) {
-      var f = clamp(p * n - i, 0, 1), fl = Math.floor(c.len * f), ci = cols ? cols[i] : col;
+      var f = clamp(p * n - i, 0, 1), fl = el.segWhole ? (f >= 1 ? c.len : 0) : Math.floor(c.len * f), ci = cols ? cols[i] : col;   // segWhole: a segment is lit whole or not at all
       if (trk) arcTo(c.s, c.len, trk);
       if (fl > 0) { arcTo(c.s, fl, ci); lastEnd = c.s + sgn * fl; lastCol = ci; }
       if (el.round && c.len < 359) {
@@ -259,6 +259,7 @@
         { k: 'track', t: 'track', label: 'Track' },
         { k: 'round', t: 'check', label: 'Rounded ends' },
         { t: 'row', fields: [{ k: 'segs', t: 'num', label: 'Segments (1 = one arc)', min: 1, max: 60 }, (el.segs || 1) > 1 ? { k: 'segGap', t: 'num', label: 'Gap (px)', min: 0, max: 20 } : null].filter(Boolean) },
+        (el.segs || 1) > 1 ? { k: 'segWhole', t: 'check', label: 'Light whole segments only (no partly lit segment)' } : null,
         { t: 'row', fields: [{ k: 'pen', t: 'num', label: 'Thickness', min: 1, max: 40 }, { k: 'r', t: 'num', label: 'Radius', min: 5, max: 200 }] },
         { t: 'h', label: 'Sweep (clock degrees: 0 = 12 o’clock)' },
         { k: 'start', t: 'range', label: 'Start', min: 0, max: 359 },
@@ -297,7 +298,7 @@
         if (mk) L.push('var ma = ' + sg + ';', 'var mc = ' + (grad ? 'ARC_' + id + '_C[0]' : fc) + ';');
         L.push('dc.setPenWidth(' + N(el.pen) + ');');
         L.push('for (var i = 0; i < ' + n + '; i++) {');
-        L.push('    var f = q - i;', '    if (f < 0.0f) { f = 0.0f; }', '    if (f > 1.0f) { f = 1.0f; }', '    var fl = (' + Ln + ' * f).toNumber();');
+        L.push('    var f = q - i;', '    if (f < 0.0f) { f = 0.0f; }', '    if (f > 1.0f) { f = 1.0f; }', '    var fl = ' + (el.segWhole ? '(f >= 1.0f) ? ' + Ln + ' : 0;' : '(' + Ln + ' * f).toNumber();'));
         if (track) L.push('    dc.setColor(' + track + ', Graphics.COLOR_TRANSPARENT);', '    dc.drawArc(' + cx + ', ' + cy + ', ' + R + ', ' + dirC + ', ' + S + ', ' + E + ');');
         L.push('    if (fl > 0) {', '        dc.setColor(' + fcI + ', Graphics.COLOR_TRANSPARENT);', '        dc.drawArc(' + cx + ', ' + cy + ', ' + R + ', ' + dirC + ', ' + S + ', ang(' + S + (cw ? ' - ' : ' + ') + 'fl));');
         if (mk) L.push('        ma = ang(' + S + (cw ? ' - ' : ' + ') + 'fl);', '        mc = ' + fcI + ';');
