@@ -4,7 +4,7 @@
    The preview draws the same outlines with the same arithmetic. */
 (function (GW) {
   'use strict';
-  var T = GW.types, Z = 8, OFF = 64;          // Z: raster pixels per pixel while the outlines are made; OFF: shifts the stored quarter-pixel coordinates to be positive
+  var T = GW.types, Z = 8, OFF = 96;          // Z: raster pixels per pixel while the outlines are made; OFF: shifts the stored quarter-pixel coordinates to be positive
 
   // ---------- the outline of one letter, as polygons in quarter pixels from the letter's pen origin on the baseline ----------
   var cache = {};
@@ -228,8 +228,8 @@
       '                            for (var m = 0; m < cnt; m++) {\n' +
       '                                var i1 = 2 * (e + 2 + m);\n' +
       '                                var i2 = 2 * (e + 2 + cnt + m);\n' +
-      '                                var u = ((d[i1] - 48) * 16 + d[i1 + 1] - 48 - 64) / 4.0;\n' +
-      '                                var v = ((d[i2] - 48) * 16 + d[i2 + 1] - 48 - 64) / 4.0;\n' +
+      '                                var u = ((d[i1] - 48) * 16 + d[i1 + 1] - 48 - ' + OFF + ') / 4.0;\n' +
+      '                                var v = ((d[i2] - 48) * 16 + d[i2 + 1] - 48 - ' + OFF + ') / 4.0;\n' +
       '                                var px = (ox + u * c - v * sn).toNumber() + 1024;\n' +
       '                                var py = (oy + u * sn + v * c).toNumber() + 1024;\n' +
       '                                out[w] = px & 255;\n' +
