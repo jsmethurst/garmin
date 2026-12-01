@@ -463,10 +463,14 @@
     return pts.map(function (p) { return [cx + p[0] * c + p[1] * s, cy + p[0] * s - p[1] * c]; });
   }
   // the hour and minute hand shapes for the time in env: text can carry a thin outline that shows only where a hand lies under it
+  // custom hand shapes: a list of filled layers per hand, drawn in order (the first is the outline used by the text halo). Points are in the hand's own
+  // frame: x across (right = positive), y along the hand (outwards = positive), in pixels, from the pivot.
+  function customLayers(el, k) { var a = el[k]; return Array.isArray(a) ? a.filter(function (l) { return l && Array.isArray(l.pts) && l.pts.length >= 3; }) : []; }
   GW.handPolys = function (design, env) {
     var h = (design.elements || []).filter(function (e) { return e.type === 'hands' && !e.hidden && e.only !== 'top'; })[0];
     if (!h) return [];
     var hA = ((env.h % 12) * 60 + env.m) * Math.PI / 360, mA = env.m * Math.PI / 30;
+    if (h.style === 'custom') return [customLayers(h, 'hShape'), customLayers(h, 'mShape')].map(function (L, i) { return L.length ? rotPts(L[0].pts, h.cx, h.cy, i ? mA : hA) : []; }).filter(function (pl) { return pl.length; });
     if (h.style === 'capsule') return [rotPts(capsuleLayers(h, h.hW, h.hLen, h.hColor)[1].pts, h.cx, h.cy, hA), rotPts(capsuleLayers(h, h.mW, h.mLen, h.mColor)[1].pts, h.cx, h.cy, mA)];
     return [rotPts(handPoly(h.style, h.hW, h.hLen, h.hLen * 0.12), h.cx, h.cy, hA), rotPts(handPoly(h.style, h.mW, h.mLen, h.mLen * 0.1), h.cx, h.cy, mA)];
   };
@@ -486,8 +490,11 @@
         pts.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
         ctx.closePath(); ctx.fill();
       }
-      var o = el.oW || 0, hm = el.only !== 'top', top = el.only !== 'hm', cap = el.style === 'capsule';   // 'hm': hour and minute hands only, 'top': second hand and cap only (so they can be layered apart)
-      if (hm && cap) {
+      var o = el.oW || 0, hm = el.only !== 'top', top = el.only !== 'hm', cust = el.style === 'custom', cap = el.style === 'capsule' || cust;   // 'hm': hour and minute hands only, 'top': second hand and cap only (so they can be layered apart)
+      if (hm && cust) {
+        customLayers(el, 'hShape').forEach(function (l) { poly(rotPts(l.pts, el.cx, el.cy, hA), q(l.c)); });
+        customLayers(el, 'mShape').forEach(function (l) { poly(rotPts(l.pts, el.cx, el.cy, mA), q(l.c)); });
+      } else if (hm && cap) {
         capsuleLayers(el, el.hW, el.hLen, el.hColor).forEach(function (l) { poly(rotPts(l.pts, el.cx, el.cy, hA), q(l.c)); });
         capsuleLayers(el, el.mW, el.mLen, el.mColor).forEach(function (l) { poly(rotPts(l.pts, el.cx, el.cy, mA), q(l.c)); });
       }
@@ -517,7 +524,9 @@
     },
     fields: function (el) {
       return [
-        { k: 'style', t: 'seg', label: 'Hand style', opts: [['bar', 'Bar'], ['taper', 'Taper'], ['sword', 'Sword'], ['capsule', 'Capsule']] },
+        { k: 'style', t: 'seg', label: 'Hand style', opts: [['bar', 'Bar'], ['taper', 'Taper'], ['sword', 'Sword'], ['capsule', 'Capsule'], ['custom', 'Custom']] },
+        el.style === 'custom' ? { k: 'hShape', t: 'json', label: 'Hour hand shape: layers [{"c":"#ffffff","pts":[[x,y],…]}] (x across, y along the hand, from the pivot)' } : null,
+        el.style === 'custom' ? { k: 'mShape', t: 'json', label: 'Minute hand shape (same format; a later layer paints over an earlier one, e.g. a black slot)' } : null,
         el.style === 'capsule' ? { t: 'row', fields: [{ k: 'capGap', t: 'num', label: 'Stem part (0–1)', min: 0, max: 0.8, step: 0.05 }, { k: 'capT', t: 'num', label: 'Outline px', min: 1, max: 6 }, { k: 'capStem', t: 'num', label: 'Stem px', min: 1, max: 8 }] } : null,
         el.style === 'capsule' ? { k: 'capFill', t: 'color', label: 'Inside color' } : null,
         { k: 'only', t: 'seg', label: 'Draws', opts: [['', 'All'], ['hm', 'Hour + minute'], ['top', 'Second + cap']] },
@@ -548,8 +557,15 @@
       if (hm) { L.push('var hA = ((_clk.hour % 12) * 60 + _clk.min) * Math.PI / 360.0;'); L.push('var mA = _clk.min * Math.PI / 30.0;'); }
       cg.member('    var _hpH = null;'); cg.member('    var _hpM = null;');
       var o = el.oW || 0;
-      var cap = el.style === 'capsule';
-      if (hm && cap) {
+      var cust = el.style === 'custom', cap = el.style === 'capsule' || cust;
+      if (hm && cust) {
+        [['hA', 'hShape', '_hpH'], ['mA', 'mShape', '_hpM']].forEach(function (hd) {
+          customLayers(el, hd[1]).forEach(function (l, i) {
+            L.push('dc.setColor(' + GW.mcColor(l.c) + ', Graphics.COLOR_TRANSPARENT);');
+            L.push((i === 0 ? hd[2] + ' = ' : '') + 'drawHand(dc, ' + cx + ', ' + cy + ', ' + hd[0] + ', ' + ptsToMc(l.pts) + ');');
+          });
+        });
+      } else if (hm && cap) {
         [['hA', el.hW, el.hLen, el.hColor, '_hpH'], ['mA', el.mW, el.mLen, el.mColor, '_hpM']].forEach(function (hd) {
           capsuleLayers(el, hd[1], hd[2], hd[3]).forEach(function (l) {
             L.push('dc.setColor(' + GW.mcColor(l.c) + ', Graphics.COLOR_TRANSPARENT);');

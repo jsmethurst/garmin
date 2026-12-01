@@ -547,6 +547,14 @@
     i.addEventListener('change', function () { fireChange(false); });
     return field(f.label, i);
   }
+  // a list-valued option (for example custom hand shapes), edited as JSON text; it is only stored when it parses
+  function fJson(el, f) {
+    var i = h('textarea', { 'data-k': f.k, rows: 5, spellcheck: 'false', style: 'width:100%;font:11px/1.35 monospace' }); i.value = el[f.k] ? JSON.stringify(el[f.k]) : '';
+    i.addEventListener('change', function () {
+      try { var v = i.value.trim() ? JSON.parse(i.value) : null; if (v != null && !Array.isArray(v)) throw new Error('not a list'); el[f.k] = v; i.style.outline = ''; fireChange(false); } catch (e) { i.style.outline = '2px solid #e55'; }
+    });
+    return field(f.label, i);
+  }
   function fNum(el, f) {
     var i = h('input', { type: 'number', 'data-k': f.k, min: f.min, max: f.max, step: f.step || 1, value: el[f.k] });
     i.addEventListener('input', function () { var v = parseFloat(i.value); if (!isNaN(v)) { el[f.k] = v; GW.touch(false); } });
@@ -693,6 +701,7 @@
       case 'select': return fSelect(el, f);
       case 'check': return fCheck(el, f);
       case 'text': return fText(el, f);
+      case 'json': return fJson(el, f);
       case 'num': return fNum(el, f);
       case 'numopt': return fNumOpt(el, f);
       case 'range': return fRange(el, f);
