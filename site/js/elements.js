@@ -380,6 +380,13 @@
       for (var i = 0; i < el.count; i++) {
         var maj = el.major > 0 && i % el.major === 0, a = rad(i * 360 / el.count - 90);
         var len = maj ? el.majorLen : el.len, c = Math.cos(a), s = Math.sin(a);
+        var tw = maj ? el.majorWidth : el.width;
+        if (el.flat && tw >= 2) {   // a filled rectangle with whole-pixel corners, like the watch draws it
+          var hw = tw / 2, nx = -s * hw, ny = c * hw, x1 = el.cx + el.r * c, y1 = el.cy + el.r * s, x2 = el.cx + (el.r - len) * c, y2 = el.cy + (el.r - len) * s;
+          ctx.fillStyle = q(maj ? el.majorColor : el.color); ctx.beginPath();
+          [[x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x2 - nx, y2 - ny], [x2 + nx, y2 + ny]].forEach(function (p, j) { var X = Math.floor(p[0] + 0.5), Y = Math.floor(p[1] + 0.5); if (j) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+          ctx.closePath(); ctx.fill(); continue;
+        }
         ctx.strokeStyle = q(maj ? el.majorColor : el.color); ctx.lineWidth = maj ? el.majorWidth : el.width; ctx.lineCap = el.round && ctx.lineWidth >= 3 ? 'round' : 'butt';
         ctx.beginPath(); ctx.moveTo(el.cx + el.r * c, el.cy + el.r * s); ctx.lineTo(el.cx + (el.r - len) * c, el.cy + (el.r - len) * s); ctx.stroke();
       }
@@ -394,6 +401,7 @@
         { k: 'count', t: 'seg', label: 'Marks', opts: [[12, '12'], [24, '24'], [48, '48'], [60, '60'], [120, '120']], num: true },
         { k: 'major', t: 'num', label: 'Big mark every', min: 0, max: 60 },
         { k: 'round', t: 'check', label: 'Rounded ends (marks 3 px or wider)' },
+        { k: 'flat', t: 'check', label: 'Square ends, drawn as filled shapes (crisper than thick lines; marks 2 px or wider)' },
         { t: 'h', label: 'Small marks' },
         { k: 'color', t: 'color', label: 'Color' },
         { t: 'row', fields: [{ k: 'len', t: 'num', label: 'Length', min: 1, max: 40 }, { k: 'width', t: 'num', label: 'Width', min: 1, max: 8 }] },
@@ -414,6 +422,10 @@
       var cx = N(el.cx), cy = N(el.cy), r = N(el.r);
       function seg(len, w) {
         var x1 = cx + ' + ((' + r + ') * s).toNumber()', y1 = cy + ' - ((' + r + ') * c).toNumber()', x2 = cx + ' + ((' + (r - len) + ') * s).toNumber()', y2 = cy + ' - ((' + (r - len) + ') * c).toNumber()';
+        if (el.flat && w >= 2) {   // a rotated rectangle filled with whole-pixel corners: square ends and no soft edge
+          var hw2 = w / 2;
+          return '    var xa = (' + cx + ' + (' + r + ') * s).toFloat();\n    var ya = (' + cy + ' - (' + r + ') * c).toFloat();\n    var xb = (' + cx + ' + (' + (r - len) + ') * s).toFloat();\n    var yb = (' + cy + ' - (' + (r - len) + ') * c).toFloat();\n    var nx = (' + hw2 + ' * c).toFloat();\n    var ny = (' + hw2 + ' * s).toFloat();\n    dc.fillPolygon([[(xa - nx + 0.5).toNumber(), (ya - ny + 0.5).toNumber()], [(xa + nx + 0.5).toNumber(), (ya + ny + 0.5).toNumber()], [(xb + nx + 0.5).toNumber(), (yb + ny + 0.5).toNumber()], [(xb - nx + 0.5).toNumber(), (yb - ny + 0.5).toNumber()]]);';
+        }
         if (!(el.round && w >= 3)) return '    dc.drawLine(' + x1 + ', ' + y1 + ', ' + x2 + ', ' + y2 + ');';
         var hw = Math.round(w / 2);   // round ends: a filled circle at each end of the line
         return '    var xa = ' + x1 + ';\n    var ya = ' + y1 + ';\n    var xb = ' + x2 + ';\n    var yb = ' + y2 + ';\n    dc.drawLine(xa, ya, xb, yb);\n    dc.fillCircle(xa, ya, ' + hw + ');\n    dc.fillCircle(xb, yb, ' + hw + ');';
