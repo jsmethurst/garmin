@@ -104,7 +104,7 @@ window.GW = window.GW || {};
     live: true, minutes: 10 * 60 + 9, seconds: 36,
     steps: 7340, stepGoal: 10000, calories: 1180, calGoal: 2200, floors: 7, floorGoal: 10,
     battery: 78, batteryDays: 6.4, hr: 64, bodyBat: 71, stress: 28, spo2: 97, resp: 14,
-    intMins: 95, intGoal: 150, distance: 6.2, notif: 3, temp: 17, wx: 1, lat: 41.01, lon: 28.98,
+    intMins: 95, intDay: 22, intGoal: 150, distance: 6.2, notif: 3, temp: 17, wx: 1, lat: 41.01, lon: 28.98,
     runHr: 162, runKm: 7.37, runAvg: 318, runPlanKm: 10, lapNo: 8, lapKm: 0.41, lapPace: 305, lastLap: 312,
     runPace: 308, runCad: 172, runPow: 248, runAvgHr: 158, runMaxHr: 176, runAscent: 84, runCal: 512,
     altitude: 312, moveBar: 2, recovery: 16, tempLow: 18, tempHigh: 31, windDeg: 315, windMps: 3.3, runWeekKm: 18.4, sunrise: 6 * 60 + 52, sunset: 18 * 60 + 14,

@@ -39,6 +39,7 @@
     floorsNow: { needs: ['act'], code: 'function floorsNow() {\n        return ((_act has :floorsClimbed) && _act.floorsClimbed != null) ? _act.floorsClimbed : 0;\n    }' },
     floorGoalNow: { needs: ['act'], code: 'function floorGoalNow() {\n        return ((_act has :floorsClimbedGoal) && _act.floorsClimbedGoal != null) ? _act.floorsClimbedGoal : 10;\n    }' },
     intNow: { needs: ['act'], code: 'function intNow() {\n        return (_act.activeMinutesWeek != null) ? _act.activeMinutesWeek.total : 0;\n    }' },
+    intDayNow: { needs: ['act'], code: 'function intDayNow() {\n        return (_act.activeMinutesDay != null) ? _act.activeMinutesDay.total : 0;\n    }' },
     intGoalNow: { needs: ['act'], code: 'function intGoalNow() {\n        return (_act.activeMinutesWeekGoal != null) ? _act.activeMinutesWeekGoal : 150;\n    }' },
     moveNow: { needs: ['act'], code: 'function moveNow() {\n        return ((_act has :moveBarLevel) && _act.moveBarLevel != null) ? _act.moveBarLevel : 0;\n    }' },
     distNow: {
