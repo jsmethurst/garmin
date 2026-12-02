@@ -14,10 +14,12 @@
   var SEG = { 0: 'abcdef', 1: '', 2: 'abged', 3: 'abgcd', 4: '', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abfgcd' };
 
   function params(el) {
-    var wt = el.weight || 0;
-    return { sc: (el.size || 87) / 100, gap: el.gap == null ? 9 : el.gap, rd: el.rd == null ? 3.4 : el.rd, W: 124, H: 94, R: 129, T: 18 + wt, Tm: 16 + wt, V: 27 + wt };
+    var wt = el.weight || 0, box = !!el.box;   // box: plain rectangular digits (no curve of the screen) placed anywhere: block centre cx, cy; each digit dw x dh; bar dt, stem dv
+    return { sc: (el.size || 87) / 100, gap: el.gap == null ? 9 : el.gap, gapY: el.gapY == null ? (el.gap == null ? 9 : el.gap) : el.gapY, rd: el.rd == null ? 3.4 : el.rd,
+      W: el.dw || 124, H: el.dh || 94, R: box ? 1e5 : 129, T: (el.dt || 18) + wt, Tm: (el.dtm || (el.dt ? el.dt - 1 : 16)) + wt, V: (el.dv || 27) + wt, box: box,
+      cx: el.cx == null ? 140 : el.cx, cy: el.cy == null ? 140 : el.cy };
   }
-  function keyOf(el) { var p = params(el); return [GW.SIZE, p.sc, p.gap, p.rd, p.T, p.V, el.roundAll ? 1 : 0].join('|'); }
+  function keyOf(el) { var p = params(el); return [GW.SIZE, p.sc, p.gap, p.gapY, p.rd, p.T, p.Tm, p.V, p.W, p.H, p.box ? 1 : 0, p.cx, p.cy, el.roundAll ? 1 : 0].join('|'); }
 
   // ---------- blur (three box passes ~ a Gaussian) ----------
   function boxes(sigma, n) {
@@ -48,7 +50,8 @@
     var p = params(el), S = GW.SIZE, f = S / 280, kk = p.sc * f, half = S / 2;
     var right = pos & 1, bottom = pos >> 1, W = p.W, H = p.H;
     var hgPx = Math.max(2, Math.round(p.gap / 2 * kk)), hgd = hgPx / kk;            // half the gap between digits: a whole number of pixels
-    var x0 = right ? 140 + hgd : 140 - hgd - W, y0 = bottom ? 140 + hgd : 140 - hgd - H;
+    var hgdY = Math.max(2, Math.round(p.gapY / 2 * kk)) / kk;
+    var x0 = right ? p.cx + hgd : p.cx - hgd - W, y0 = bottom ? p.cy + hgdY : p.cy - hgdY - H;
     // the raster covers (in watch pixels):
     var fx0 = Math.floor(half + (x0 - 40 - 140) * kk), fx1 = Math.ceil(half + (x0 + W + 40 - 140) * kk);
     var fy0 = Math.floor(half + (y0 - P - 140) * kk), fy1 = Math.ceil(half + (y0 + H + P - 140) * kk);
@@ -60,12 +63,13 @@
     c.fillStyle = c.strokeStyle = '#fff';
     var outer = right ? 'R' : 'L', T = p.T, Tm = p.Tm, V = p.V;
     function rect(x, y, ww, hh) {
+      if (p.box) { var bx = Math.max(0, x), by2 = Math.max(0, y); c.fillRect(x0 + bx, y0 + by2, Math.min(W, x + ww) - bx, Math.min(H, y + hh) - by2); return; }   // exactly inside the digit's box
       var ra = el.roundAll;   // every corner rounded: nothing runs past the sides that face the centre either
       var xa = x <= 0 ? (ra && right ? 0 : -P) : x, xb = x + ww >= W ? (ra && !right ? W : W + P) : x + ww, ya = y <= 0 ? (bottom && !ra ? -P : 0) : y, yb = y + hh >= H ? (bottom || ra ? H : H + P) : y + hh;
       c.fillRect(x0 + xa, y0 + ya, xb - xa, yb - ya);
     }
     function stem(side, ya, yb) {
-      if (side !== outer) { rect(side === 'L' ? 0 : W - V, ya, V, yb - ya); return; }
+      if (side !== outer || p.box) { rect(side === 'L' ? 0 : W - V, ya, V, yb - ya); return; }
       var ta = ya <= 0 ? (bottom && !el.roundAll ? -P : 0) : ya, tb = yb >= H ? (bottom || el.roundAll ? H : H + P) : yb;      // a ring piece along the circle
       c.save(); c.beginPath(); c.rect(x0 - P, y0 + ta, W + 2 * P, tb - ta); c.clip();
       c.lineWidth = V + 1; c.beginPath(); c.arc(140, 140, p.R - V / 2, 0, Math.PI * 2); c.stroke(); c.restore();
@@ -89,7 +93,8 @@
     var img = c.getImageData(0, 0, w, h).data, al = new Float32Array(w * h), i;
     for (i = 0; i < al.length; i++) al[i] = img[i * 4 + 3] / 255;
     gauss(al, w, h, p.rd * a);
-    var kx0 = Math.round(((right ? half + hgd * kk : fx0) - fx0) * RZ), kx1 = Math.round(((right ? fx1 : half - hgd * kk) - fx0) * RZ);
+    var xl = half + (x0 - 140) * kk, xr = half + (x0 + W - 140) * kk;   // the digit's box in watch pixels
+    var kx0 = Math.round(((right || p.box ? xl : fx0) - fx0) * RZ), kx1 = Math.round(((right && !p.box ? fx1 : xr) - fx0) * RZ);
     var ky0 = Math.round((half + (y0 - 140) * kk - fy0) * RZ), ky1 = Math.round((half + (y0 + H - 140) * kk - fy0) * RZ);
     var mask = new Uint8Array(w * h);
     for (var y = Math.max(0, ky0); y < Math.min(h, ky1); y++) for (var x = Math.max(0, kx0); x < Math.min(w, kx1); x++) if (al[y * w + x] > CUT) mask[y * w + x] = 1;
@@ -221,9 +226,9 @@
     },
     box: function () { var S = GW.SIZE; return { x: S * 0.06, y: S * 0.14, w: S * 0.88, h: S * 0.72 }; },
     hit: function (el, x, y) { var S = GW.SIZE; return Math.hypot(x - S / 2, y - S / 2) < S * 0.42; },
-    fields: function () {
-      return [
-        { t: 'note', text: 'The four digits fill the screen like quadrants: square towards the middle, following the screen’s edge on the outside.' },
+    fields: function (el) {
+      var f = [
+        { t: 'note', text: 'The four digits fill the screen like quadrants: square towards the middle, following the screen’s edge on the outside. Tick "Rectangular digits" to place them in a box anywhere instead.' },
         { k: 'colorH', t: 'color', label: 'Hour digits' },
         { k: 'colorM', t: 'color', label: 'Minute digits' },
         { k: 'hmode', t: 'seg', label: 'Clock', opts: [['auto', 'Watch'], ['h24', '24h'], ['h12', '12h']] },
@@ -231,8 +236,15 @@
         { t: 'h', label: 'Shape' },
         { k: 'size', t: 'range', label: 'Size (%)', min: 60, max: 100 },
         { t: 'row', fields: [{ k: 'gap', t: 'num', label: 'Gap in the middle (px)', min: 2, max: 30 }, { k: 'weight', t: 'num', label: 'Weight', min: -6, max: 8 }] },
-        { k: 'rd', t: 'range', label: 'Corner rounding', min: 1, max: 8 }
+        { k: 'rd', t: 'range', label: 'Corner rounding', min: 1, max: 8 },
+        { k: 'box', t: 'check', label: 'Rectangular digits (no screen curve): size and place them yourself' }
       ];
+      if (el && el.box) f.push(
+        { t: 'row', fields: [{ k: 'cx', t: 'num', label: 'Block centre X', min: 0, max: 280 }, { k: 'cy', t: 'num', label: 'Block centre Y', min: 0, max: 280 }] },
+        { t: 'row', fields: [{ k: 'dw', t: 'num', label: 'Digit width', min: 10, max: 140 }, { k: 'dh', t: 'num', label: 'Digit height', min: 10, max: 140 }] },
+        { t: 'row', fields: [{ k: 'dt', t: 'num', label: 'Bar thickness', min: 2, max: 40 }, { k: 'dv', t: 'num', label: 'Stem thickness', min: 2, max: 40 }] },
+        { t: 'row', fields: [{ k: 'gap', t: 'num', label: 'Gap between digits', min: 2, max: 30 }, { k: 'gapY', t: 'num', label: 'Gap between the rows', min: 2, max: 40 }] });
+      return f;
     },
     // Monkey C: the 40 shapes are stored as byte tables (outline kind, point count, then x and y of every point, relative to the shape's corner)
     gen: function (el, cg) {
