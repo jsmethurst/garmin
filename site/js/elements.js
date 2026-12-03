@@ -1218,8 +1218,29 @@
         id = 'worldmap_' + [w, h, ml[0], ml[1], el.land || '', el.crisp ? 'c' : '', el.dots ? 'd' + (el.dpitch || 3) + 'x' + (el.dsize || 2) : ''].join('_').replace(/[^0-9a-z_]/gi, '');
         if (!GW.assets[id]) GW.assets[id] = { img: GW.worldMapCanvas(w, h, ml[0], ml[1], el.land || '#3a3a3a', el.dots ? true : !el.crisp, el.dots ? el.dpitch || 3 : 0, el.dsize || 2), w: w, h: h, synthetic: true };
       }
+      if (!ownMap(el) && el.dots) {
+        // a dotted map is drawn square by square from a small bit table instead of from a picture, so its land color can follow a color setting
+        var dpp = Math.max(1, Math.round(el.dpitch || 3)), dss = Math.max(1, Math.min(dpp, Math.round(el.dsize || 2))), doff = Math.floor((dpp - dss) / 2);
+        var dcv = GW.worldMapCanvas(w, h, ml[0], ml[1], '#ffffff', true, dpp, dss), dpx = dcv.getContext('2d').getImageData(0, 0, w, h).data;
+        var ncol = Math.ceil(w / dpp), nrow = Math.ceil(h / dpp), bpr = Math.ceil(ncol / 8), bits = [];
+        for (var br = 0; br < nrow; br++) for (var bb = 0; bb < bpr; bb++) {
+          var bv = 0;
+          for (var bk = 0; bk < 8; bk++) {
+            var cc = bb * 8 + bk, px = cc * dpp + doff, py = br * dpp + doff;
+            if (cc < ncol && px < w && py < h && dpx[(py * w + px) * 4 + 3] > 0) bv |= 1 << bk;
+          }
+          bits.push(bv);
+        }
+        L.push('var wm = [' + bits.join(', ') + ']b;');
+        L.push('dc.setColor(' + GW.mcColor(el.land || '#3a3a3a') + ', Graphics.COLOR_TRANSPARENT);');
+        L.push('for (var wr = 0; wr < ' + nrow + '; wr++) {', '    for (var wc = 0; wc < ' + ncol + '; wc++) {',
+          '        if (((wm[wr * ' + bpr + ' + (wc >> 3)] >> (wc & 7)) & 1) == 1) {',
+          '            dc.fillRectangle(' + (x0 + doff) + ' + wc * ' + dpp + ', ' + (y0 + doff) + ' + wr * ' + dpp + ', ' + dss + ', ' + dss + ');',
+          '        }', '    }', '}');
+      } else {
       var bmv = cg.image(id, w, h);
       L.push('if (' + bmv + ' != null) {', '    dc.drawBitmap(' + x0 + ', ' + y0 + ', ' + bmv + ');', '}');
+      }
       L.push('var loc = locNow();');
       L.push('if (loc != null) {');
       L.push('    var mx = ' + x0 + ' + ((loc[1] + 180.0) / 360.0 * ' + w + '.0).toNumber();');
