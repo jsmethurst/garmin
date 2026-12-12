@@ -8,7 +8,8 @@ window.GW = window.GW || {};
   // 280 when missing) and is converted when it is opened on another watch.
   GW.DEVICES = [
     { id: 'fenix6xpro', products: ['fenix6xpro'], name: 'fēnix 6X Pro', size: 280 },
-    { id: 'fenix6', products: ['fenix6', 'fenix6pro'], name: 'fēnix 6 / 6 Pro', size: 260 }
+    { id: 'fenix6', products: ['fenix6', 'fenix6pro'], name: 'fēnix 6 / 6 Pro', size: 260 },
+    { id: 'fr255', products: ['fr255', 'fr255m'], name: 'Forerunner 255 / 255 Music', size: 260 }
   ];
   GW.DEVICE = GW.DEVICES[0];
   try { var sd = localStorage.getItem('gw.device'); GW.DEVICES.forEach(function (x) { if (x.id === sd) GW.DEVICE = x; }); } catch (e) { }
