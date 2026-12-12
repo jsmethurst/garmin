@@ -9,7 +9,8 @@ window.GW = window.GW || {};
   GW.DEVICES = [
     { id: 'fenix6xpro', products: ['fenix6xpro'], name: 'fēnix 6X Pro', size: 280 },
     { id: 'fenix6', products: ['fenix6', 'fenix6pro'], name: 'fēnix 6 / 6 Pro', size: 260 },
-    { id: 'fr255', products: ['fr255', 'fr255m'], name: 'Forerunner 255 / 255 Music', size: 260 }
+    { id: 'fr255', products: ['fr255', 'fr255m'], name: 'Forerunner 255 / 255 Music', size: 260 },
+    { id: 'venu445mm', products: ['venu445mm'], name: 'Venu 4 45mm / D2 Air X15 (AMOLED)', size: 454, amoled: true }
   ];
   GW.DEVICE = GW.DEVICES[0];
   try { var sd = localStorage.getItem('gw.device'); GW.DEVICES.forEach(function (x) { if (x.id === sd) GW.DEVICE = x; }); } catch (e) { }
@@ -72,6 +73,7 @@ window.GW = window.GW || {};
   function hex2(n) { return (n < 16 ? '0' : '') + n.toString(16); }
   GW.q = function (hex) {
     if (!hex || hex[0] !== '#' || hex.length < 7) return '#000000';
+    if (GW.DEVICE.amoled) return hex.slice(0, 7).toLowerCase();   // an AMOLED screen shows every colour: no snapping to the 64-colour grid
     var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
     function s(v) { return hex2(Math.round(v / 85) * 85); }
     return '#' + s(r) + s(g) + s(b);

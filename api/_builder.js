@@ -5,7 +5,7 @@ import { Sandbox } from '@vercel/sandbox';
 export const NAME = 'ciq-builder';
 export const DEVICE = 'fenix6xpro';
 // the watches the site can build for: the id it sends -> the device files that build needs
-export const DEVICE_FILES = { fenix6xpro: ['fenix6xpro'], fenix6: ['fenix6', 'fenix6pro'], fr255: ['fr255', 'fr255m'] };
+export const DEVICE_FILES = { fenix6xpro: ['fenix6xpro'], fenix6: ['fenix6', 'fenix6pro'], fr255: ['fr255', 'fr255m'], venu445mm: ['venu445mm'] };
 export const ALL_DEVICES = [...new Set(Object.values(DEVICE_FILES).flat())];
 export const deviceOf = (d) => (DEVICE_FILES[d] ? d : DEVICE);
 export const ROOT = '/vercel/sandbox/ciq'; // default working directory of SDK-created sandboxes (writable)

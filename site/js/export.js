@@ -115,6 +115,9 @@
         ? 'The plain fēnix 6 gives a data field only 32 KB of memory (fēnix 6 Pro and 6X Pro: 128 KB). A busy data field can run out and show the "IQ!" screen on that watch.'
         : 'Watch faces get 112 KB of memory on the fēnix 6 / 6 Pro (128 KB on the 6X Pro). Many or large fonts and images can run out and show the "IQ!" screen.');
     }
+    if (GW.DEVICE.amoled && src.type !== 'datafield') {
+      src.warnings.push('AMOLED watch: with the always-on display the system lets a face light only about 10% of the pixels and update once a minute, and the screen can burn in. This face draws the same in sleep as when awake, so keep it dark (black background, thin or dim elements) if you use always-on.');
+    }
     var n = src.name, device = GW.DEVICE.id, files = [], jobs = [];
     var appId = (design.appId && /^[0-9a-f]{32}$/.test(design.appId)) ? design.appId : uuid32();
     function text(path, data, exec) { files.push({ path: path, data: data, exec: exec }); }

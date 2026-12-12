@@ -3,6 +3,7 @@
 (function (GW) {
   'use strict';
   GW.CHANGES = [
+    { n: 43, t: '2026-12-12 21:20', title: 'Garmin Venu 4 (45mm, AMOLED)', text: 'A fourth watch in the Watch menu: the Venu 4 45mm (454×454, AMOLED). On this watch colours are not snapped to the 64-colour grid. Always-on mode is not handled specially yet, so the export warns about it. The 41mm model is not in yet.' },
     { n: 42, t: '2026-12-12 21:00', title: 'Forerunner 255 / 255 Music', text: 'A third watch in the Watch menu: the Forerunner 255 and 255 Music (260×260, the same screen size as the fēnix 6, so your 260 designs open unchanged). The builder needs its one-time setup run again to fetch the new device files.' },
     { n: 41, t: '2026-12-03 11:50', title: 'Dotted map follows color settings', text: 'On the watch, a dotted world map now takes its land color from the color setting (it used to stay fixed because it was a picture). The solid map is still a picture and keeps its color.' },
     { n: 40, t: '2026-12-02 19:30', title: 'New reading: intensity minutes today', text: 'A new data point, Intensity minutes (today), next to the weekly one: the active minutes you have collected since midnight, for text or gauges.' },
