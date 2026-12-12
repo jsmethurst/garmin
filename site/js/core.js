@@ -10,7 +10,8 @@ window.GW = window.GW || {};
     { id: 'fenix6xpro', products: ['fenix6xpro'], name: 'fēnix 6X Pro', size: 280 },
     { id: 'fenix6', products: ['fenix6', 'fenix6pro'], name: 'fēnix 6 / 6 Pro', size: 260 },
     { id: 'fr255', products: ['fr255', 'fr255m'], name: 'Forerunner 255 / 255 Music', size: 260 },
-    { id: 'venu445mm', products: ['venu445mm'], name: 'Venu 4 45mm / D2 Air X15 (AMOLED)', size: 454, amoled: true }
+    { id: 'venu445mm', products: ['venu445mm'], name: 'Venu 4 45mm / D2 Air X15 (AMOLED)', size: 454, amoled: true },
+    { id: 'venu441mm', products: ['venu441mm'], name: 'Venu 4 41mm (AMOLED)', size: 390, amoled: true }
   ];
   GW.DEVICE = GW.DEVICES[0];
   try { var sd = localStorage.getItem('gw.device'); GW.DEVICES.forEach(function (x) { if (x.id === sd) GW.DEVICE = x; }); } catch (e) { }
