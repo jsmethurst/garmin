@@ -37,7 +37,7 @@ Before you add an element type, a data source, a setting or an option, **search 
 ## 4. Test before you push
 
 ```sh
-node tests/gen-projects.cjs /tmp/o     # expect: generated 20 projects
+node tests/gen-projects.cjs /tmp/o     # expect: generated 18 projects
 node tests/smoke.cjs                   # expect: All presets export cleanly
 ```
 

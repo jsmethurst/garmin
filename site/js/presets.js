@@ -35,39 +35,6 @@
           txt(140, 196, 'battery', 'FONT_TINY', '#55ff55', { suffix: '%' })
         ]);
       } },
-    { id: 'terminal', name: 'Terminal', blurb: 'Green-on-black shell prompt with a monospaced bitmap font.',
-      build: function () {
-        var F = 'f_term16', B = 'f_term52', c1 = '#00ff55', c2 = '#00aa55';
-        return D('Terminal', '#000000', [font(B, 'Share Tech Mono', 400, 52, 'digits'), font(F, 'Share Tech Mono', 400, 17, 'full')], [
-          label(46, 52, 'fenix@6x:~$ now', F, c2, { justify: 'L' }),
-          txt(46, 92, 'time', B, c1, { justify: 'L', secs: false }),
-          txt(46, 136, 'date', F, c1, { justify: 'L', prefix: 'date  ', fmt: 'ddd DD MMM' }),
-          txt(46, 158, 'battery', F, c1, { justify: 'L', prefix: 'bat   ', suffix: '%' }),
-          txt(46, 180, 'steps', F, c1, { justify: 'L', prefix: 'steps ' }),
-          txt(46, 202, 'hr', F, c1, { justify: 'L', prefix: 'hr    ', suffix: ' bpm' }),
-          txt(46, 224, 'temp', F, c1, { justify: 'L', prefix: 'temp  ', suffix: '°' }),
-          label(46, 246, '_', F, c2, { justify: 'L' })
-        ]);
-      } },
-    { id: 'terminaltr', name: 'Terminal Türkçe', blurb: 'Green-on-black shell prompt in Turkish: time, date, New York, next sunrise or sunset, battery days, pulse, weather, steps.',
-      build: function () {
-        var F = 'f_term17', B = 'f_term52', c1 = '#00ff55', c2 = '#00aa55';
-        var els = [label(48, 38, 'fenix@6x:~$ şimdi_', F, c2, { justify: 'L' }), txt(48, 80, 'time', B, c1, { justify: 'L', secs: false })];
-        // two columns, so every value lines up whatever the letters of its label are: labels at x = 48, values at x = 112
-        [[['label', 'tarih'], ['date', '', '', { fmt: 'ddd DD MMM YYYY', tr: true, lower: true }]],
-         [['nyZone', '', '', { lower: true }], ['nyTime']],
-         [['sunNextName', '', '', { tr: true }], ['sunNext']],
-         [['label', 'pil'], ['batteryDays', '', ' gün']],
-         [['label', 'nabız'], ['hr', '', ' bpm']],
-         [['label', 'hava'], ['tempCond']],
-         [['label', 'adım'], ['steps']]
-        ].forEach(function (r, i) {
-          var y = 120 + i * 18, a = r[0], b = r[1];
-          els.push(a[0] === 'label' ? label(48, y, a[1], F, c1, { justify: 'L' }) : txt(48, y, a[0], F, c1, Object.assign({ justify: 'L' }, a[3] || {})));
-          els.push(txt(112, y, b[0], F, c1, Object.assign({ justify: 'L', suffix: b[2] || '' }, b[3] || {})));
-        });
-        return D('Terminal Türkçe', '#000000', [font(B, 'Share Tech Mono', 400, 52, 'digits'), font(F, 'Share Tech Mono', 400, 17, 'full')], els);
-      } },
     { id: 'activitydial', name: 'Activity Dial', blurb: 'Black analog dial with white batons and hands, a red second hand, a date plate, a temperature gauge, a steps ring and three activity rings.',
       build: function () {
         var X = 'FONT_XTINY', w = '#ffffff';
