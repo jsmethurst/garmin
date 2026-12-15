@@ -380,6 +380,13 @@
       for (var i = 0; i < el.count; i++) {
         var maj = el.major > 0 && i % el.major === 0, a = rad(i * 360 / el.count - 90);
         var len = maj ? el.majorLen : el.len, c = Math.cos(a), s = Math.sin(a);
+        var tw = maj ? el.majorWidth : el.width;
+        if (el.flat && tw >= 2) {   // a filled rectangle with whole-pixel corners, like the watch draws it
+          var hw = tw / 2, nx = -s * hw, ny = c * hw, x1 = el.cx + el.r * c, y1 = el.cy + el.r * s, x2 = el.cx + (el.r - len) * c, y2 = el.cy + (el.r - len) * s;
+          ctx.fillStyle = q(maj ? el.majorColor : el.color); ctx.beginPath();
+          [[x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x2 - nx, y2 - ny], [x2 + nx, y2 + ny]].forEach(function (p, j) { var X = Math.floor(p[0] + 0.5), Y = Math.floor(p[1] + 0.5); if (j) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+          ctx.closePath(); ctx.fill(); continue;
+        }
         ctx.strokeStyle = q(maj ? el.majorColor : el.color); ctx.lineWidth = maj ? el.majorWidth : el.width; ctx.lineCap = el.round && ctx.lineWidth >= 3 ? 'round' : 'butt';
         ctx.beginPath(); ctx.moveTo(el.cx + el.r * c, el.cy + el.r * s); ctx.lineTo(el.cx + (el.r - len) * c, el.cy + (el.r - len) * s); ctx.stroke();
       }
@@ -394,6 +401,7 @@
         { k: 'count', t: 'seg', label: 'Marks', opts: [[12, '12'], [24, '24'], [48, '48'], [60, '60'], [120, '120']], num: true },
         { k: 'major', t: 'num', label: 'Big mark every', min: 0, max: 60 },
         { k: 'round', t: 'check', label: 'Rounded ends (marks 3 px or wider)' },
+        { k: 'flat', t: 'check', label: 'Square ends, drawn as filled shapes (crisper than thick lines; marks 2 px or wider)' },
         { t: 'h', label: 'Small marks' },
         { k: 'color', t: 'color', label: 'Color' },
         { t: 'row', fields: [{ k: 'len', t: 'num', label: 'Length', min: 1, max: 40 }, { k: 'width', t: 'num', label: 'Width', min: 1, max: 8 }] },
@@ -414,6 +422,10 @@
       var cx = N(el.cx), cy = N(el.cy), r = N(el.r);
       function seg(len, w) {
         var x1 = cx + ' + ((' + r + ') * s).toNumber()', y1 = cy + ' - ((' + r + ') * c).toNumber()', x2 = cx + ' + ((' + (r - len) + ') * s).toNumber()', y2 = cy + ' - ((' + (r - len) + ') * c).toNumber()';
+        if (el.flat && w >= 2) {   // a rotated rectangle filled with whole-pixel corners: square ends and no soft edge
+          var hw2 = w / 2;
+          return '    var xa = (' + cx + ' + (' + r + ') * s).toFloat();\n    var ya = (' + cy + ' - (' + r + ') * c).toFloat();\n    var xb = (' + cx + ' + (' + (r - len) + ') * s).toFloat();\n    var yb = (' + cy + ' - (' + (r - len) + ') * c).toFloat();\n    var nx = (' + hw2 + ' * c).toFloat();\n    var ny = (' + hw2 + ' * s).toFloat();\n    dc.fillPolygon([[(xa - nx + 0.5).toNumber(), (ya - ny + 0.5).toNumber()], [(xa + nx + 0.5).toNumber(), (ya + ny + 0.5).toNumber()], [(xb + nx + 0.5).toNumber(), (yb + ny + 0.5).toNumber()], [(xb - nx + 0.5).toNumber(), (yb - ny + 0.5).toNumber()]]);';
+        }
         if (!(el.round && w >= 3)) return '    dc.drawLine(' + x1 + ', ' + y1 + ', ' + x2 + ', ' + y2 + ');';
         var hw = Math.round(w / 2);   // round ends: a filled circle at each end of the line
         return '    var xa = ' + x1 + ';\n    var ya = ' + y1 + ';\n    var xb = ' + x2 + ';\n    var yb = ' + y2 + ';\n    dc.drawLine(xa, ya, xb, yb);\n    dc.fillCircle(xa, ya, ' + hw + ');\n    dc.fillCircle(xb, yb, ' + hw + ');';
@@ -1118,9 +1130,10 @@
   // The built-in world map is drawn from vector outlines at exactly the size it is shown (and exported) at, so it is sharp at any size.
   var mapCache = {};
   // Drawn at the watch's own pixel size. Edges are crisp (each pixel is either land or empty) unless `smooth` is on.
-  GW.worldMapCanvas = function (w, h, n, s, color, smooth) {
+  GW.worldMapCanvas = function (w, h, n, s, color, smooth, dp, ds) {
     w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h));
-    var key = [w, h, n, s, color, smooth ? 1 : 0].join('|'); if (mapCache[key]) return mapCache[key];
+    dp = dp > 0 ? Math.round(dp) : 0; ds = Math.max(1, Math.min(dp || 1, Math.round(ds || 2)));
+    var key = [w, h, n, s, color, smooth ? 1 : 0, dp, ds].join('|'); if (mapCache[key]) return mapCache[key];
     var S = 6, big = document.createElement('canvas'); big.width = w * S; big.height = h * S; var x = big.getContext('2d');
     x.fillStyle = '#000000';
     function X(lon) { return (lon + 180) / 360 * w * S; }
@@ -1141,6 +1154,15 @@
       d[i + 3] = smooth ? a : (a > 90 ? 255 : 0);
     }
     cx.putImageData(im, 0, 0);
+    if (dp) {   // a grid of square dots instead of solid land: a dot is lit when its cell is at least 40% land
+      var out = document.createElement('canvas'); out.width = w; out.height = h; var ox = out.getContext('2d'); ox.fillStyle = rgb;
+      for (var gy = 0; gy + dp <= h + dp - 1; gy += dp) for (var gx = 0; gx + dp <= w + dp - 1; gx += dp) {
+        var cw = Math.min(dp, w - gx), chh = Math.min(dp, h - gy), tot = 0;
+        for (var yy = 0; yy < chh; yy++) for (var xx = 0; xx < cw; xx++) tot += d[((gy + yy) * w + gx + xx) * 4 + 3];
+        if (tot / (cw * chh * 255) >= 0.4) { var off = Math.floor((dp - ds) / 2); ox.fillRect(gx + off, gy + off, Math.min(ds, w - gx - off), Math.min(ds, h - gy - off)); }
+      }
+      c = out;
+    }
     var keys = Object.keys(mapCache); if (keys.length > 12) delete mapCache[keys[0]];
     return (mapCache[key] = c);
   };
@@ -1154,8 +1176,8 @@
       var own = ownMap(el), L = mapLat(el), x0 = el.x - el.w / 2, y0 = el.y - el.h / 2;
       if (own) ctx.drawImage(own.img, x0, y0, el.w, el.h);
       else {
-        if (el.crisp) {   // hard pixel edges: shown at the watch's own pixel size
-          var cv = GW.worldMapCanvas(el.w, el.h, L[0], L[1], el.land || '#3a3a3a', false);
+        if (el.crisp || el.dots) {   // hard pixel edges: shown at the watch's own pixel size
+          var cv = GW.worldMapCanvas(el.w, el.h, L[0], L[1], el.land || '#3a3a3a', !!el.dots, el.dots ? el.dpitch || 3 : 0, el.dsize || 2);
           ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, x0, y0, Math.round(el.w), Math.round(el.h)); ctx.restore();
         } else {          // smooth edges: drawn at the screen's resolution so the preview is as clean as it can be
           var tr = ctx.getTransform(), k = Math.sqrt(Math.abs(tr.a * tr.d)) || 1;
@@ -1172,7 +1194,7 @@
       if (el.ring !== false) { ctx.beginPath(); ctx.arc(mx, my, el.msize + 3, 0, Math.PI * 2); ctx.stroke(); }
     },
     box: function (el) { return { x: el.x - el.w / 2, y: el.y - el.h / 2, w: el.w, h: el.h }; },
-    fields: function () {
+    fields: function (el) {
       return [
         { t: 'note', text: 'Shows where you are on a flat world map. The location comes from your phone (the weather location) or a GPS fix, and is Istanbul until the watch has one. Drag a corner grip on the map to resize it (the proportions stay); the map is redrawn sharp at any size.' },
         { k: 'land', t: 'color', label: 'Land color' },
@@ -1181,6 +1203,8 @@
         { k: 'msize', t: 'num', label: 'Marker size', min: 1, max: 12 },
         { k: 'ring', t: 'check', label: 'Ring around the dot (dot shape only)' },
         { k: 'crisp', t: 'check', label: 'Hard pixel edges (no blending)' },
+        { k: 'dots', t: 'check', label: 'Dotted map (land drawn as a grid of square dots)' },
+        el.dots ? { t: 'row', fields: [{ k: 'dpitch', t: 'num', label: 'Dot spacing (px)', min: 2, max: 8 }, { k: 'dsize', t: 'num', label: 'Dot size (px)', min: 1, max: 6 }] } : { t: 'note', text: 'Tick “Dotted map” to draw the land as dots instead of a solid shape.' },
         { t: 'row', fields: [{ k: 'w', t: 'num', label: 'Width', min: 20, max: 280 }, { k: 'h', t: 'num', label: 'Height', min: 10, max: 280 }] },
         { t: 'row', fields: [{ k: 'x', t: 'num', label: 'X (centre)', min: -50, max: 330 }, { k: 'y', t: 'num', label: 'Y (centre)', min: -50, max: 330 }] },
         { t: 'row', fields: [{ k: 'latN', t: 'num', label: 'Map top latitude', min: 1, max: 90 }, { k: 'latS', t: 'num', label: 'Map bottom latitude', min: -90, max: -1 }] },
@@ -1191,11 +1215,32 @@
       cg.helper('locNow');
       var L = [], x0 = N(el.x - el.w / 2), y0 = N(el.y - el.h / 2), m = N(el.msize), ml = mapLat(el), w = N(el.w), h = N(el.h), id = el.asset;
       if (!ownMap(el)) {   // the built-in map becomes an image of exactly the size it is drawn at
-        id = 'worldmap_' + [w, h, ml[0], ml[1], el.land || '', el.crisp ? 'c' : ''].join('_').replace(/[^0-9a-z_]/gi, '');
-        if (!GW.assets[id]) GW.assets[id] = { img: GW.worldMapCanvas(w, h, ml[0], ml[1], el.land || '#3a3a3a', !el.crisp), w: w, h: h, synthetic: true };
+        id = 'worldmap_' + [w, h, ml[0], ml[1], el.land || '', el.crisp ? 'c' : '', el.dots ? 'd' + (el.dpitch || 3) + 'x' + (el.dsize || 2) : ''].join('_').replace(/[^0-9a-z_]/gi, '');
+        if (!GW.assets[id]) GW.assets[id] = { img: GW.worldMapCanvas(w, h, ml[0], ml[1], el.land || '#3a3a3a', el.dots ? true : !el.crisp, el.dots ? el.dpitch || 3 : 0, el.dsize || 2), w: w, h: h, synthetic: true };
       }
+      if (!ownMap(el) && el.dots) {
+        // a dotted map is drawn square by square from a small bit table instead of from a picture, so its land color can follow a color setting
+        var dpp = Math.max(1, Math.round(el.dpitch || 3)), dss = Math.max(1, Math.min(dpp, Math.round(el.dsize || 2))), doff = Math.floor((dpp - dss) / 2);
+        var dcv = GW.worldMapCanvas(w, h, ml[0], ml[1], '#ffffff', true, dpp, dss), dpx = dcv.getContext('2d').getImageData(0, 0, w, h).data;
+        var ncol = Math.ceil(w / dpp), nrow = Math.ceil(h / dpp), bpr = Math.ceil(ncol / 8), bits = [];
+        for (var br = 0; br < nrow; br++) for (var bb = 0; bb < bpr; bb++) {
+          var bv = 0;
+          for (var bk = 0; bk < 8; bk++) {
+            var cc = bb * 8 + bk, px = cc * dpp + doff, py = br * dpp + doff;
+            if (cc < ncol && px < w && py < h && dpx[(py * w + px) * 4 + 3] > 0) bv |= 1 << bk;
+          }
+          bits.push(bv);
+        }
+        L.push('var wm = [' + bits.join(', ') + ']b;');
+        L.push('dc.setColor(' + GW.mcColor(el.land || '#3a3a3a') + ', Graphics.COLOR_TRANSPARENT);');
+        L.push('for (var wr = 0; wr < ' + nrow + '; wr++) {', '    for (var wc = 0; wc < ' + ncol + '; wc++) {',
+          '        if (((wm[wr * ' + bpr + ' + (wc >> 3)] >> (wc & 7)) & 1) == 1) {',
+          '            dc.fillRectangle(' + (x0 + doff) + ' + wc * ' + dpp + ', ' + (y0 + doff) + ' + wr * ' + dpp + ', ' + dss + ', ' + dss + ');',
+          '        }', '    }', '}');
+      } else {
       var bmv = cg.image(id, w, h);
       L.push('if (' + bmv + ' != null) {', '    dc.drawBitmap(' + x0 + ', ' + y0 + ', ' + bmv + ');', '}');
+      }
       L.push('var loc = locNow();');
       L.push('if (loc != null) {');
       L.push('    var mx = ' + x0 + ' + ((loc[1] + 180.0) / 360.0 * ' + w + '.0).toNumber();');

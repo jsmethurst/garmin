@@ -8,7 +8,10 @@ window.GW = window.GW || {};
   // 280 when missing) and is converted when it is opened on another watch.
   GW.DEVICES = [
     { id: 'fenix6xpro', products: ['fenix6xpro'], name: 'fēnix 6X Pro', size: 280 },
-    { id: 'fenix6', products: ['fenix6', 'fenix6pro'], name: 'fēnix 6 / 6 Pro', size: 260 }
+    { id: 'fenix6', products: ['fenix6', 'fenix6pro'], name: 'fēnix 6 / 6 Pro', size: 260 },
+    { id: 'fr255', products: ['fr255', 'fr255m'], name: 'Forerunner 255 / 255 Music', size: 260 },
+    { id: 'venu445mm', products: ['venu445mm'], name: 'Venu 4 45mm / D2 Air X15 (AMOLED)', size: 454, amoled: true },
+    { id: 'venu441mm', products: ['venu441mm'], name: 'Venu 4 41mm (AMOLED)', size: 390, amoled: true }
   ];
   GW.DEVICE = GW.DEVICES[0];
   try { var sd = localStorage.getItem('gw.device'); GW.DEVICES.forEach(function (x) { if (x.id === sd) GW.DEVICE = x; }); } catch (e) { }
@@ -71,6 +74,7 @@ window.GW = window.GW || {};
   function hex2(n) { return (n < 16 ? '0' : '') + n.toString(16); }
   GW.q = function (hex) {
     if (!hex || hex[0] !== '#' || hex.length < 7) return '#000000';
+    if (GW.DEVICE.amoled) return hex.slice(0, 7).toLowerCase();   // an AMOLED screen shows every colour: no snapping to the 64-colour grid
     var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
     function s(v) { return hex2(Math.round(v / 85) * 85); }
     return '#' + s(r) + s(g) + s(b);
@@ -104,7 +108,7 @@ window.GW = window.GW || {};
     live: true, minutes: 10 * 60 + 9, seconds: 36,
     steps: 7340, stepGoal: 10000, calories: 1180, calGoal: 2200, floors: 7, floorGoal: 10,
     battery: 78, batteryDays: 6.4, hr: 64, bodyBat: 71, stress: 28, spo2: 97, resp: 14,
-    intMins: 95, intGoal: 150, distance: 6.2, notif: 3, temp: 17, wx: 1, lat: 41.01, lon: 28.98,
+    intMins: 95, intDay: 22, intGoal: 150, distance: 6.2, notif: 3, temp: 17, wx: 1, lat: 41.01, lon: 28.98,
     runHr: 162, runKm: 7.37, runAvg: 318, runPlanKm: 10, lapNo: 8, lapKm: 0.41, lapPace: 305, lastLap: 312,
     runPace: 308, runCad: 172, runPow: 248, runAvgHr: 158, runMaxHr: 176, runAscent: 84, runCal: 512,
     altitude: 312, moveBar: 2, recovery: 16, tempLow: 18, tempHigh: 31, windDeg: 315, windMps: 3.3, runWeekKm: 18.4, sunrise: 6 * 60 + 52, sunset: 18 * 60 + 14,

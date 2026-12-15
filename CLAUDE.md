@@ -64,3 +64,6 @@ Changes #27 to #31 (earlier AI sessions):
 1. **Fold the Sector gauge into the Arc gauge.** `sectorgauge.js` duplicates the Arc gauge's segmented mode (`segs`, `segGap`, `segWhole`). Its one real advantage is the whole-pixel polygon drawing (uniform gaps, aligned from ring to ring). Add that as an option on the Arc gauge (for example "Crisp whole-pixel segments") so the Arc also keeps its gradient, end marker, round caps, direction and track options. Keep loading and exporting old `sectorgauge` designs. Remove it from the add-element list once the Arc option exists (or mark it as replaced), and make sure the Scan treats the result like any other arc gauge.
 2. **Add the missing Changes entries** for the three commits made without one: segmented arcs `segWhole`, the month-elapsed % data point (`monthPct`), and the Sector gauge. Number them in commit order after the current top entry.
 3. There are now three segment-style gauges (Arc with `segs`, `seggauge`, `sectorgauge`). Do not add a fourth. If you can unify them without breaking saved designs, say so in the Changes entry.
+
+## Font sizes are whole numbers
+Never use decimal font sizes (e.g. 10.8). The Garmin build fails on them ("For input string: 10.8" in fonts.xml). Round every font `px` to an integer when building or editing a face or layout; adjust letter spacing instead for fine fitting.

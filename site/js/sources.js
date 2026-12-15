@@ -200,6 +200,8 @@
     num: function (e) { return e.sim.floors; }, goal: function (e) { return e.sim.floorGoal; } });
   numeric('intMins', 'Intensity minutes (week)', 'Activity', { fn: 'intNow', goalFn: 'intGoalNow', needs: ['act'], range: [0, 150],
     num: function (e) { return e.sim.intMins; }, goal: function (e) { return e.sim.intGoal; } });
+  numeric('intDay', 'Intensity minutes (today)', 'Activity', { fn: 'intDayNow', needs: ['act'], range: [0, 60],
+    num: function (e) { return e.sim.intDay; } });
   numeric('distance', 'Distance today', 'Activity', {
     fn: 'distNow', needs: ['act'], range: [0, 10], opts: ['unit_dist'],
     num: function (e) { return e.sim.metric ? e.sim.distance : e.sim.distance * 0.621371; },
