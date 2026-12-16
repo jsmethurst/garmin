@@ -288,14 +288,14 @@
     mcStr: function (el, cg) { cg.need('wx'); cg.helper('wxLine'); return 'wxLine(' + (el.tr ? 'true' : 'false') + ')'; }
   });
   def('runKmWeek', {
-    label: 'Running distance this week (km)', group: 'Activity', kind: 'str', opts: [], imports: ['Toybox.UserProfile', 'Toybox.Activity', 'Toybox.Time', 'Toybox.Complications'], perms: ['UserProfile', 'ComplicationSubscriber'],
-    str: function (el, env) { return env.sim.runWeekKm.toFixed(1); },
-    mcStr: function (el, cg) { cg.helper('runKmWeek'); return 'runKmWeek().format("%.1f")'; }
+    label: 'Running distance this week (km or miles)', group: 'Activity', kind: 'str', opts: ['unit_dist'], imports: ['Toybox.UserProfile', 'Toybox.Activity', 'Toybox.Time', 'Toybox.Complications', 'Toybox.System'], perms: ['UserProfile', 'ComplicationSubscriber'],
+    str: function (el, env) { var m = el.unit === 'mi' ? false : (el.unit === 'km' ? true : env.sim.metric); return (m ? env.sim.runWeekKm : env.sim.runWeekKm * 0.621371).toFixed(1); },
+    mcStr: function (el, cg) { cg.helper('runKmWeek'); return 'runKmWeek(' + GW.prm(el, 'unit', ({ km: 1, mi: 2 }[el.unit] || 0)) + ').format("%.1f")'; }
   });
   def('runKm7', {
-    label: 'Running distance, last 7 days (km)', group: 'Activity', kind: 'str', opts: [], imports: ['Toybox.UserProfile', 'Toybox.Activity', 'Toybox.Time'], perms: ['UserProfile'],
-    str: function (el, env) { return env.sim.runWeekKm.toFixed(1); },
-    mcStr: function (el, cg) { cg.helper('runKm7'); return 'runKm7().format("%.1f")'; }
+    label: 'Running distance, last 7 days (km or miles)', group: 'Activity', kind: 'str', opts: ['unit_dist'], imports: ['Toybox.UserProfile', 'Toybox.Activity', 'Toybox.Time', 'Toybox.System'], perms: ['UserProfile'],
+    str: function (el, env) { var m = el.unit === 'mi' ? false : (el.unit === 'km' ? true : env.sim.metric); return (m ? env.sim.runWeekKm : env.sim.runWeekKm * 0.621371).toFixed(1); },
+    mcStr: function (el, cg) { cg.helper('runKm7'); return 'runKm7(' + GW.prm(el, 'unit', ({ km: 1, mi: 2 }[el.unit] || 0)) + ').format("%.1f")'; }
   });
   numeric('altitude', 'Altitude', 'Environment', {
     fn: 'altNow', range: [0, 3000], opts: ['unit_alt'], imports: ['Toybox.Activity'],

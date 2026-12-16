@@ -3,6 +3,7 @@
 (function (GW) {
   'use strict';
   GW.CHANGES = [
+    { n: 46, t: '2026-12-16 15:30', title: 'Weekly running distance: km or miles', text: 'Running distance this week (and the last-7-days version) now has a Unit choice like the other distances: Watch (follows the watch\'s own distance setting), km or mi. It can also be offered as a choice in the phone settings. Update the unit text next to the number to match.' },
     { n: 45, t: '2026-12-15 20:51', title: 'One Terminal face: white background, black text', text: 'The two built-in green Terminal layouts (Terminal and Terminal Türkçe) are gone from the layouts list. There is now a single “Terminal”: Turkish, black pixel-font text on a white background (Terminus bold, whole-pixel and crisp), no year in the date. It is a saved shared layout, not a built-in one. Not tried on a real watch.' },
     { n: 44, t: '2026-12-12 21:50', title: 'Garmin Venu 4 41mm (390×390)', text: 'The Venu 4 41mm is now in the Watch menu (390×390, AMOLED), so designs made for the 45mm are scaled to fit instead of being cropped. Its device id (venu441mm) follows the 45mm naming but is unconfirmed; run the builder setup again, and tell me if it errors.' },
     { n: 43, t: '2026-12-12 21:20', title: 'Garmin Venu 4 (45mm, AMOLED)', text: 'A fourth watch in the Watch menu: the Venu 4 45mm (454×454, AMOLED). On this watch colours are not snapped to the 64-colour grid. Always-on mode is not handled specially yet, so the export warns about it. The 41mm model is not in yet.' },
