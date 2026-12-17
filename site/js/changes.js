@@ -3,6 +3,7 @@
 (function (GW) {
   'use strict';
   GW.CHANGES = [
+    { n: 48, t: '2026-12-17 14:00', title: 'Default icons: body battery and battery', text: 'A new body battery element now starts with the Move bar / activity (run) icon, and a new battery element with the Charging bolt icon. Existing designs keep the icons they already have.' },
     { n: 47, t: '2026-12-16 15:40', title: 'Icon for weekly running distance', text: 'Running distance this week and last 7 days now come with the Distance icon (map-marker-distance) when you add an icon for them, like the other distance readings.' },
     { n: 46, t: '2026-12-16 15:30', title: 'Weekly running distance: km or miles', text: 'Running distance this week (and the last-7-days version) now has a Unit choice like the other distances: Watch (follows the watch\'s own distance setting), km or mi. It can also be offered as a choice in the phone settings. Update the unit text next to the number to match.' },
     { n: 45, t: '2026-12-15 20:51', title: 'One Terminal face: white background, black text', text: 'The two built-in green Terminal layouts (Terminal and Terminal Türkçe) are gone from the layouts list. There is now a single “Terminal”: Turkish, black pixel-font text on a white background (Terminus bold, whole-pixel and crisp), no year in the date. It is a saved shared layout, not a built-in one. Not tried on a real watch.' },
