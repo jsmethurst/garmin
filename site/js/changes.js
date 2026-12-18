@@ -3,6 +3,7 @@
 (function (GW) {
   'use strict';
   GW.CHANGES = [
+    { n: 49, t: '2026-12-18 09:45', title: 'Data Wall: pixel font, day of year and moon %', text: 'The built-in Data Wall now uses crisp Terminus pixel fonts (labels, numbers and the time), shows Day of year and Moon illumination % in place of SpO2 and Respiration, has no moon icon, and the weather and sunrise/sunset are re-laid out along the bottom. Layouts already saved in the library keep their own copy. Not tried on a real watch.' },
     { n: 48, t: '2026-12-17 14:00', title: 'Default icons: body battery and battery', text: 'A new body battery element now starts with the Move bar / activity (run) icon, and a new battery element with the Charging bolt icon. Existing designs keep the icons they already have.' },
     { n: 47, t: '2026-12-16 15:40', title: 'Icon for weekly running distance', text: 'Running distance this week and last 7 days now come with the Distance icon (map-marker-distance) when you add an icon for them, like the other distance readings.' },
     { n: 46, t: '2026-12-16 15:30', title: 'Weekly running distance: km or miles', text: 'Running distance this week (and the last-7-days version) now has a Unit choice like the other distances: Watch (follows the watch\'s own distance setting), km or mi. It can also be offered as a choice in the phone settings. Update the unit text next to the number to match.' },
