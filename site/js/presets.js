@@ -121,7 +121,7 @@
         });
         // lower section: the Turkish date stacked in black (day and month, then weekday) fills the left half, the weather the right half, in the large pixel font
         els.push(txt(100, 229, 'date', 'f_dwbig', w, { fmt: 'D MMM', tr: true, upper: true, justify: 'C' }), txt(100, 252, 'date', 'f_dwbig', w, { fmt: 'ddd', tr: true, upper: true, justify: 'C' }));
-        els.push(E('wxicon', { name: 'Weather icon', x: 180, y: 229, size: 26, mono: '#0055aa' }), txt(180, 252, 'temp', 'f_dwbig', w, { justify: 'C', suffix: '°' }));
+        els.push(E('wxicon', { name: 'Weather icon', x: 180, y: 229, size: 26, mono: '#000000' }), txt(180, 252, 'temp', 'f_dwbig', w, { justify: 'C', suffix: '°' }));
         return D('Data Wall', '#ffffff', GW.PIXEL_FONTS.map(function (f) { return GW.clone ? GW.clone(f) : JSON.parse(JSON.stringify(f)); }), els);
       } },
     { id: 'honeycomb', name: 'Honeycomb', blurb: 'Black on white: a big hexagon holds the time and date; twelve cells round it carry data; one black honeycomb grid runs off the screen.',
