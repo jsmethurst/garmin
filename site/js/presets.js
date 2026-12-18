@@ -119,9 +119,9 @@
           if (ny) for (var k = -2; k <= 2; k++) els.push(E('shape', { name: 'NY bar ' + (k + 3), kind: 'rect', x: cx + 8 * k, y: top + 28, w: 6, h: 3, fill: true, pen: 1, rad: 0, color: '#aaaaaa' }));
           else els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 40, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: top + 28, source: c[5] || c[1], color: c[2], unlit: '#aaaaaa' }));
         });
-        // bottom: one line, the Turkish date in black with the weather beside it
-        els.push(txt(62, 246, 'date', T, w, { fmt: 'ddd D MMM', tr: true, upper: true, justify: 'L' }));
-        els.push(E('wxicon', { name: 'Weather icon', x: 164, y: 246, size: 24, mono: '#0055aa' }), txt(180, 246, 'temp', T, w, { justify: 'L', suffix: '°' }));
+        // lower section: the Turkish date stacked in black (day and month, then weekday) fills the left half, the weather the right half, in the large pixel font
+        els.push(txt(100, 229, 'date', 'f_dwbig', w, { fmt: 'D MMM', tr: true, upper: true, justify: 'C' }), txt(100, 252, 'date', 'f_dwbig', w, { fmt: 'ddd', tr: true, upper: true, justify: 'C' }));
+        els.push(E('wxicon', { name: 'Weather icon', x: 180, y: 229, size: 26, mono: '#0055aa' }), txt(180, 252, 'temp', 'f_dwbig', w, { justify: 'C', suffix: '°' }));
         return D('Data Wall', '#ffffff', GW.PIXEL_FONTS.map(function (f) { return GW.clone ? GW.clone(f) : JSON.parse(JSON.stringify(f)); }), els);
       } },
     { id: 'honeycomb', name: 'Honeycomb', blurb: 'Black on white: a big hexagon holds the time and date; twelve cells round it carry data; one black honeycomb grid runs off the screen.',
