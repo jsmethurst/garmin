@@ -113,10 +113,12 @@
           ['NY', 'nyTime', '#555555', 88, R4], ['RISE', 'sunrise', '#aa5500', 140, R4, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 192, R4, 'sunsetIn']];
         cells.forEach(function (c) {
           var cx = c[3], top = c[4];
-          // New York time has no bar (it is a time of day, not an amount) and its label is the live zone, EST or EDT
+          // New York time has no live bar (it is a time of day, not an amount) and its label is the live zone, EST or EDT
           var ny = c[1] === 'nyTime';
           els.push(ny ? txt(cx, top + 6, 'nyZone', X, g, { justify: 'C' }) : txt(cx, top + 6, 'custom', X, g, { justify: 'C', text: c[0] }), txt(cx, top + 19, c[1], T, w, { justify: 'C' }));
-          if (!ny) els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 40, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: top + 28, source: c[5] || c[1], color: c[2], unlit: '#aaaaaa' }));
+          // the New York cell gets an empty bar (five unlit segments, not tied to any reading)
+          if (ny) for (var k = -2; k <= 2; k++) els.push(E('shape', { name: 'NY bar ' + (k + 3), kind: 'rect', x: cx + 8 * k, y: top + 28, w: 6, h: 3, fill: true, pen: 1, rad: 0, color: '#aaaaaa' }));
+          else els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 40, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: top + 28, source: c[5] || c[1], color: c[2], unlit: '#aaaaaa' }));
         });
         // bottom: the date stacked in two lines, then the weather
         els.push(txt(106, 247, 'date', X, '#ff5500', { fmt: 'ddd D', upper: true, justify: 'C' }), txt(106, 260, 'date', X, '#ff5500', { fmt: 'MMM', upper: true, justify: 'C' }));
