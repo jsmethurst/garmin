@@ -98,18 +98,18 @@
           E('hands', { name: 'Hands', style: 'sword', hLen: 56, hW: 9, mLen: 92, mW: 7, hColor: '#ffffff', mColor: '#ffffff', oColor: '#000022', oW: 1, sShow: true, sLen: 112, sTail: 20, sW: 1, sColor: '#ff5500', hub: 5, hubColor: '#ff5500' }));
         return D('Cockpit', '#000022', [], els);
       } },
-    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: the time at the top, with sixteen numbers and times (most with their own gauge) in a 4 x 4 grid below, plus date and weather.',
+    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: the time at the top, with sixteen numbers and times (most with their own gauge) in a 4 x 4 grid below, and the date across the bottom.',
       build: function () {
         var X = 'f_dwlab', T = 'f_dwval', w = '#000000', g = '#555555';   // dark on white: easier to read in daylight on the transflective screen
         // the time (no box) sits above the grid, the date and weather below it, with the same room each side
         var els = [txt(140, 38, 'time', 'f_dwtim', w, { secs: false })];
-        // [label, source, colour, x, top of the cell, gauge source if it differs: the sun times fill by how long until they happen]
+        // [label, source, colour, x, top of the cell, gauge source if it differs (the sun times fill by how long until they happen), extra gauge options (the temperature bar runs from -5 to 30 degrees C)]
         // each cell is 30 px tall: label (12), number (14), bar (3); a 4 x 4 grid centred on the screen (y 65 to 215), where the round face is widest
         var R1 = 65, R2 = 105, R3 = 145, R4 = 185;
         var cells = [['HR', 'hr', '#aa0000', 56, R1], ['STEPS', 'steps', '#0055aa', 112, R1], ['CAL', 'calories', '#ff5500', 168, R1], ['FLOORS', 'floors', '#aa5500', 224, R1],
           ['INT MIN', 'intMins', '#00aa00', 56, R2], ['DIST KM', 'distance', '#0055aa', 112, R2], ['STRESS', 'stress', '#ff5500', 168, R2], ['DAY #', 'dayOfYear', '#5500aa', 224, R2],
           ['BATT DAYS', 'batteryDays', '#00aa00', 56, R3], ['BODY', 'bodyBat', '#0055aa', 112, R3], ['MOON %', 'moonIllum', '#00aaaa', 168, R3], ['ALT M', 'altitude', '#555555', 224, R3],
-          ['NY', 'nyTime', '#555555', 56, R4], ['RISE', 'sunrise', '#aa5500', 112, R4, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 168, R4, 'sunsetIn'], ['RECOV H', 'recovery', '#aa0055', 224, R4]];
+          ['NY', 'nyTime', '#555555', 56, R4], ['RISE', 'sunrise', '#aa5500', 112, R4, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 168, R4, 'sunsetIn'], ['TEMP', 'temp', '#aa0055', 224, R4, null, { min: -5, max: 30, unit: 'C' }]];
         cells.forEach(function (c) {
           var cx = c[3], top = c[4];
           // New York time has no live bar (it is a time of day, not an amount) and its label is the live zone, EST or EDT
@@ -117,11 +117,14 @@
           els.push(ny ? txt(cx, top + 6, 'nyZone', X, g, { justify: 'C' }) : txt(cx, top + 6, 'custom', X, g, { justify: 'C', text: c[0] }), txt(cx, top + 19, c[1], T, w, { justify: 'C' }));
           // the New York cell gets an empty bar (five unlit segments, not tied to any reading)
           if (ny) for (var k = -2; k <= 2; k++) els.push(E('shape', { name: 'NY bar ' + (k + 3), kind: 'rect', x: cx + 8 * k, y: top + 28, w: 6, h: 3, fill: true, pen: 1, rad: 0, color: '#aaaaaa' }));
-          else els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 40, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: top + 28, source: c[5] || c[1], color: c[2], unlit: '#aaaaaa' }));
+          else {
+            var gp = { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 40, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: top + 28, source: c[5] || c[1], color: c[2], unlit: '#aaaaaa' };
+            if (c[6]) for (var key in c[6]) gp[key] = c[6][key];
+            els.push(E('seggauge', gp));
+          }
         });
-        // lower section: the Turkish date stacked in black (day and month, then weekday) fills the left half, the weather the right half, in the large pixel font
-        els.push(txt(100, 229, 'date', 'f_dwbig', w, { fmt: 'D MMM', tr: true, upper: true, justify: 'C' }), txt(100, 252, 'date', 'f_dwbig', w, { fmt: 'ddd', tr: true, upper: true, justify: 'C' }));
-        els.push(E('wxicon', { name: 'Weather icon', x: 180, y: 229, size: 26, mono: '#000000' }), txt(180, 252, 'temp', 'f_dwbig', w, { justify: 'C', suffix: '°' }));
+        // bottom: the Turkish date straight across in black, in the large pixel font (the weather is the TEMP cell above)
+        els.push(txt(140, 247, 'date', 'f_dwdate', w, { fmt: 'ddd D MMM', tr: true, upper: true, justify: 'C' }));
         return D('Data Wall', '#ffffff', GW.PIXEL_FONTS.map(function (f) { return GW.clone ? GW.clone(f) : JSON.parse(JSON.stringify(f)); }), els);
       } },
     { id: 'honeycomb', name: 'Honeycomb', blurb: 'Black on white: a big hexagon holds the time and date; twelve cells round it carry data; one black honeycomb grid runs off the screen.',
