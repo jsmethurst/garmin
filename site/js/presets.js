@@ -108,8 +108,8 @@
         var R1 = 65, R2 = 105, R3 = 145, R4 = 185;
         var cells = [['HR', 'hr', '#aa0000', 56, R1], ['STEPS', 'steps', '#0055aa', 112, R1], ['CAL', 'calories', '#ff5500', 168, R1], ['FLOORS', 'floors', '#aa5500', 224, R1],
           ['INT MIN', 'intMins', '#00aa00', 56, R2], ['DIST KM', 'distance', '#0055aa', 112, R2], ['STRESS', 'stress', '#ff5500', 168, R2], ['DAY #', 'dayOfYear', '#5500aa', 224, R2],
-          ['BATT %', 'battery', '#00aa00', 56, R3], ['BODY', 'bodyBat', '#0055aa', 112, R3], ['MOON %', 'moonIllum', '#00aaaa', 168, R3], ['ALT M', 'altitude', '#555555', 224, R3],
-          ['NY', 'nyTime', '#555555', 56, R4], ['RISE', 'sunrise', '#aa5500', 112, R4, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 168, R4, 'sunsetIn'], ['BATT DAYS', 'batteryDays', '#00aa00', 224, R4]];
+          ['BATT DAYS', 'batteryDays', '#00aa00', 56, R3], ['BODY', 'bodyBat', '#0055aa', 112, R3], ['MOON %', 'moonIllum', '#00aaaa', 168, R3], ['ALT M', 'altitude', '#555555', 224, R3],
+          ['NY', 'nyTime', '#555555', 56, R4], ['RISE', 'sunrise', '#aa5500', 112, R4, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 168, R4, 'sunsetIn'], ['RECOV H', 'recovery', '#aa0055', 224, R4]];
         cells.forEach(function (c) {
           var cx = c[3], top = c[4];
           // New York time has no live bar (it is a time of day, not an amount) and its label is the live zone, EST or EDT
