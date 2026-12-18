@@ -326,6 +326,16 @@
     mcStr: function (el, cg) { cg.need('wx'); cg.helper('sunStr'); return 'sunStr(0)'; }
   });
 
+  // Minutes until the next sunrise / sunset (0 to 1440): a gauge source, full while it is far off, empty when it is about to happen
+  function minsUntil(env, at) { var d = at - (env.h * 60 + env.m); return d <= 0 ? d + 1440 : d; }
+  [['sunriseIn', 'Time until sunrise', 'sunrise', 1], ['sunsetIn', 'Time until sunset', 'sunset', 2]].forEach(function (r) {
+    numeric(r[0], r[1] + ' (minutes; for gauges: full = far off, empty = about to happen)', 'Environment', {
+      fn: 'sunIn', range: [0, 1440], imports: ['Toybox.Weather', 'Toybox.Time', 'Toybox.Time.Gregorian'],
+      num: function (e) { return minsUntil(e, e.sim[r[2]]); },
+      mcNum: function (el, cg) { cg.need('wx'); cg.helper('sunIn'); return 'sunIn(' + r[3] + ')'; }
+    });
+  });
+
   // --- New York time (follows daylight saving, so it reads EDT or EST) ---
   function nyParts(now) {
     var f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' });

@@ -105,16 +105,16 @@
           // the time box is static and drawn to fit the widest time (00:00 is as wide as 23:59: every digit has the same width)
           E('shape', { name: 'Time box', kind: 'rect', x: 140, y: 140, w: 132, h: 60, fill: false, pen: 2, rad: 6, color: w }),
           txt(140, 140, 'time', 'f_dwtim', w, { secs: false })];
-        // [label, source, colour, x, y, gauge?]
+        // [label, source, colour, x, y, gauge source if it differs: the sun times fill by how long until they happen]
         var cells = [['HR', 'hr', '#aa0000', 74, 52], ['STEPS', 'steps', '#0055aa', 140, 52], ['CAL', 'calories', '#ff5500', 206, 52],
           ['FLOORS', 'floors', '#aa5500', 74, 90], ['INT MIN', 'intMins', '#00aa00', 140, 90], ['DIST KM', 'distance', '#0055aa', 206, 90],
           ['BATT %', 'battery', '#00aa00', 37, 140], ['BODY', 'bodyBat', '#0055aa', 243, 140],
           ['STRESS', 'stress', '#ff5500', 74, 190], ['DAY #', 'dayOfYear', '#5500aa', 140, 190], ['MOON %', 'moonIllum', '#00aaaa', 206, 190],
-          ['ALT M', 'altitude', '#555555', 74, 228], ['RISE', 'sunrise', null, 140, 228], ['SET', 'sunset', null, 206, 228]];
+          ['ALT M', 'altitude', '#555555', 74, 228], ['RISE', 'sunrise', '#aa5500', 140, 228, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 206, 228, 'sunsetIn']];
         cells.forEach(function (c) {
           var cx = c[3], cy = c[4];
           els.push(txt(cx, cy - 11, 'custom', X, g, { justify: 'C', text: c[0] }), txt(cx, cy + 3, c[1], T, w, { justify: 'C' }));
-          if (c[2]) els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 46, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: cy + 13, source: c[1], color: c[2], unlit: '#aaaaaa' }));
+          els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 46, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: cy + 13, source: c[5] || c[1], color: c[2], unlit: '#aaaaaa' }));
         });
         els.push(E('wxicon', { name: 'Weather icon', x: 116, y: 262, size: 22, mono: '#0055aa' }), txt(132, 262, 'temp', T, w, { justify: 'L', suffix: '°' }));
         return D('Data Wall', '#ffffff', GW.PIXEL_FONTS.map(function (f) { return GW.clone ? GW.clone(f) : JSON.parse(JSON.stringify(f)); }), els);

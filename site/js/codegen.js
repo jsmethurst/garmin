@@ -189,6 +189,13 @@
         '        for (var i = 0; i < degs.size(); i++) {\n            var b = degs[i] * Math.PI / 180.0;\n            var y2 = cy + r * 1.85 * Math.sin(b);\n            if (y2 < hy - 2) {\n                dc.drawLine((x + r * 1.35 * Math.cos(b)).toNumber(), (y + cy + r * 1.35 * Math.sin(b)).toNumber(), (x + r * 1.85 * Math.cos(b)).toNumber(), (y + y2).toNumber());\n            }\n        }\n' +
         '        dc.drawLine((x - r * 2).toNumber(), (y + hy).toNumber(), (x + r * 2).toNumber(), (y + hy).toNumber());\n        dc.setPenWidth(1);\n    }'
     },
+    sunIn: {
+      deps: ['locObj'], needs: ['wx'],
+      code: 'function sunIn(mode) {\n        var loc = locObj();\n        if (loc == null) { return null; }\n        var now = Time.now();\n' +
+        '        var m = (mode == 1) ? Weather.getSunrise(loc, now) : Weather.getSunset(loc, now);\n' +
+        '        if (m != null && !now.lessThan(m)) {\n            var d = now.add(new Time.Duration(86400));\n            m = (mode == 1) ? Weather.getSunrise(loc, d) : Weather.getSunset(loc, d);\n        }\n' +
+        '        if (m == null) { return null; }\n        return (m.value() - now.value()) / 60;\n    }'
+    },
     sunStr: {
       deps: ['locObj'], needs: ['wx'],
       code: 'function sunStr(mode) {\n        var loc = locObj();\n        if (loc == null) { return "--:--"; }\n        var now = Time.now();\n        var m = null;\n' +
@@ -278,6 +285,9 @@
   H.sunStr.code = H.sunStr.code.replace('function sunStr(mode) {', 'function sunCalc(mode) {') +
     '\n\n    function sunStr(mode) {\n        var min = System.getClockTime().min;\n        if (_sunMin != min) {\n            _sunMin = min;\n            _sunS = [sunCalc(0), sunCalc(1), sunCalc(2)];\n        }\n        return _sunS[mode];\n    }';
   H.sunStr.members = ['    var _sunMin = -1;', '    var _sunS = ["--:--", "--:--", "--:--"];'];
+  H.sunIn.code = H.sunIn.code.replace('function sunIn(mode) {', 'function sunInCalc(mode) {') +
+    '\n\n    function sunIn(mode) {\n        var min = System.getClockTime().min;\n        if (_inMin != min) {\n            _inMin = min;\n            _inS = [null, sunInCalc(1), sunInCalc(2)];\n        }\n        return _inS[mode];\n    }';
+  H.sunIn.members = ['    var _inMin = -1;', '    var _inS = [null, null, null];'];
   H.nyStr.code = H.nyStr.code.replace('function nyStr(mode) {', 'function nyCalc(mode) {') +
     '\n\n    function nyStr(mode) {\n        var min = System.getClockTime().min;\n        if (_nyMin != min) {\n            _nyMin = min;\n            _nyS = [nyCalc(0), nyCalc(1)];\n        }\n        return _nyS[mode];\n    }';
   H.nyStr.members = ['    var _nyMin = -1;', '    var _nyS = ["--:--", "EST"];'];
