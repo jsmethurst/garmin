@@ -98,19 +98,18 @@
           E('hands', { name: 'Hands', style: 'sword', hLen: 56, hW: 9, mLen: 92, mW: 7, hColor: '#ffffff', mColor: '#ffffff', oColor: '#000022', oW: 1, sShow: true, sLen: 112, sTail: 20, sW: 1, sColor: '#ff5500', hub: 5, hubColor: '#ff5500' }));
         return D('Cockpit', '#000022', [], els);
       } },
-    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: the time in a box at the top, with fifteen numbers and times (most with their own gauge) in tight rows below, plus date and weather.',
+    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: the time at the top, with sixteen numbers and times (most with their own gauge) in a 4 x 4 grid below, plus date and weather.',
       build: function () {
         var X = 'f_dwlab', T = 'f_dwval', w = '#000000', g = '#555555';   // dark on white: easier to read in daylight on the transflective screen
-        var els = [E('shape', { name: 'Time box', kind: 'rect', x: 140, y: 47, w: 132, h: 60, fill: false, pen: 2, rad: 6, color: w }),
-          // the time box is static and drawn to fit the widest time (00:00 is as wide as 23:59: every digit has the same width)
-          txt(140, 47, 'time', 'f_dwtim', w, { secs: false })];
+        // the time (no box) sits above the grid, the date and weather below it, with the same room each side
+        var els = [txt(140, 38, 'time', 'f_dwtim', w, { secs: false })];
         // [label, source, colour, x, top of the cell, gauge source if it differs: the sun times fill by how long until they happen]
-        // each cell is 30 px tall: label (12), number (14), bar (3); four rows of four (the last has three) under the time box
-        var R1 = 82, R2 = 118, R3 = 154, R4 = 190;
-        var cells = [['HR', 'hr', '#aa0000', 62, R1], ['STEPS', 'steps', '#0055aa', 114, R1], ['CAL', 'calories', '#ff5500', 166, R1], ['FLOORS', 'floors', '#aa5500', 218, R1],
-          ['INT MIN', 'intMins', '#00aa00', 62, R2], ['DIST KM', 'distance', '#0055aa', 114, R2], ['STRESS', 'stress', '#ff5500', 166, R2], ['DAY #', 'dayOfYear', '#5500aa', 218, R2],
-          ['BATT %', 'battery', '#00aa00', 62, R3], ['BODY', 'bodyBat', '#0055aa', 114, R3], ['MOON %', 'moonIllum', '#00aaaa', 166, R3], ['ALT M', 'altitude', '#555555', 218, R3],
-          ['NY', 'nyTime', '#555555', 88, R4], ['RISE', 'sunrise', '#aa5500', 140, R4, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 192, R4, 'sunsetIn']];
+        // each cell is 30 px tall: label (12), number (14), bar (3); a 4 x 4 grid centred on the screen (y 65 to 215), where the round face is widest
+        var R1 = 65, R2 = 105, R3 = 145, R4 = 185;
+        var cells = [['HR', 'hr', '#aa0000', 56, R1], ['STEPS', 'steps', '#0055aa', 112, R1], ['CAL', 'calories', '#ff5500', 168, R1], ['FLOORS', 'floors', '#aa5500', 224, R1],
+          ['INT MIN', 'intMins', '#00aa00', 56, R2], ['DIST KM', 'distance', '#0055aa', 112, R2], ['STRESS', 'stress', '#ff5500', 168, R2], ['DAY #', 'dayOfYear', '#5500aa', 224, R2],
+          ['BATT %', 'battery', '#00aa00', 56, R3], ['BODY', 'bodyBat', '#0055aa', 112, R3], ['MOON %', 'moonIllum', '#00aaaa', 168, R3], ['ALT M', 'altitude', '#555555', 224, R3],
+          ['NY', 'nyTime', '#555555', 56, R4], ['RISE', 'sunrise', '#aa5500', 112, R4, 'sunriseIn'], ['SET', 'sunset', '#ff5500', 168, R4, 'sunsetIn'], ['BATT DAYS', 'batteryDays', '#00aa00', 224, R4]];
         cells.forEach(function (c) {
           var cx = c[3], top = c[4];
           // New York time has no live bar (it is a time of day, not an amount) and its label is the live zone, EST or EDT
@@ -120,9 +119,9 @@
           if (ny) for (var k = -2; k <= 2; k++) els.push(E('shape', { name: 'NY bar ' + (k + 3), kind: 'rect', x: cx + 8 * k, y: top + 28, w: 6, h: 3, fill: true, pen: 1, rad: 0, color: '#aaaaaa' }));
           else els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 40, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: top + 28, source: c[5] || c[1], color: c[2], unlit: '#aaaaaa' }));
         });
-        // bottom: the date stacked in two lines, then the weather
-        els.push(txt(106, 247, 'date', X, '#ff5500', { fmt: 'ddd D', upper: true, justify: 'C' }), txt(106, 260, 'date', X, '#ff5500', { fmt: 'MMM', upper: true, justify: 'C' }));
-        els.push(E('wxicon', { name: 'Weather icon', x: 142, y: 254, size: 22, mono: '#0055aa' }), txt(156, 254, 'temp', T, w, { justify: 'L', suffix: '°' }));
+        // bottom: the date on one line in the larger number font, the weather under it
+        els.push(txt(140, 232, 'date', T, '#ff5500', { fmt: 'ddd D MMM', upper: true, justify: 'C' }));
+        els.push(E('wxicon', { name: 'Weather icon', x: 118, y: 260, size: 28, mono: '#0055aa' }), txt(136, 260, 'temp', T, w, { justify: 'L', suffix: '°' }));
         return D('Data Wall', '#ffffff', GW.PIXEL_FONTS.map(function (f) { return GW.clone ? GW.clone(f) : JSON.parse(JSON.stringify(f)); }), els);
       } },
     { id: 'honeycomb', name: 'Honeycomb', blurb: 'Black on white: a big hexagon holds the time and date; twelve cells round it carry data; one black honeycomb grid runs off the screen.',
