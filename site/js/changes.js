@@ -3,6 +3,7 @@
 (function (GW) {
   'use strict';
   GW.CHANGES = [
+    { n: 59, t: '2026-12-18 15:50', title: 'Data Wall: Turkish black date beside the weather', text: 'On the built-in Data Wall the date is now black and in Turkish (for example CUM 18 ARA), on the same line as the weather. Layouts already saved in the library keep their own copy until re-saved. Re-export the face. Not tried on a real watch.' },
     { n: 58, t: '2026-12-18 15:30', title: 'Data Wall: battery days in place of battery %', text: 'On the built-in Data Wall, Battery days left now takes the place of Battery %, and the last cell shows Recovery time (hours) instead. Layouts already saved in the library keep their own copy until re-saved. Re-export the face. Not tried on a real watch.' },
     { n: 57, t: '2026-12-18 15:10', title: 'Data Wall: 4 x 4 grid, no time box', text: 'The built-in Data Wall is now a 4 x 4 grid of sixteen readings centred where the round screen is widest, with the time (no box) above it and a larger one-line date and the weather below it. The sixteenth reading is Battery days left. The larger number font now also has letters. Layouts already saved in the library keep their own copy until re-saved. Re-export the face. Not tried on a real watch.' },
     { n: 56, t: '2026-12-18 14:25', title: 'Data Wall: empty bar under New York time', text: 'The built-in Data Wall has an empty bar (five unlit segments) under the New York time, so it lines up with the other readings. It is only a placeholder and does not follow any reading. Re-export the face. Not tried on a real watch.' },
