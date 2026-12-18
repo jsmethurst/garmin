@@ -127,8 +127,8 @@
         var days = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'], names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         days.forEach(function (d, i) {
           var dx = 56 + 28 * i;
-          els.push(txt(dx, 229, 'custom', X, w, { justify: 'C', text: d }),
-            E('shape', { name: 'Today box ' + d, kind: 'rect', x: dx, y: 229, w: 24, h: 16, fill: false, pen: 2, rad: 2, color: '#0055aa', ex: { show: "if {dow} == '" + names[i] + "' then true else false" } }));
+          els.push(txt(dx, 231, 'custom', X, w, { justify: 'C', text: d }),
+            E('shape', { name: 'Today box ' + d, kind: 'rect', x: dx, y: 231, w: 24, h: 16, fill: false, pen: 2, rad: 2, color: '#0055aa', ex: { show: "if {dow} == '" + names[i] + "' then true else false" } }));
         });
         // bottom: the Turkish date straight across in black, in the large pixel font
         els.push(txt(140, 254, 'date', 'f_dwdate', w, { fmt: 'ddd D MMM', tr: true, upper: true, justify: 'C' }));
