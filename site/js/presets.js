@@ -98,7 +98,7 @@
           E('hands', { name: 'Hands', style: 'sword', hLen: 56, hW: 9, mLen: 92, mW: 7, hColor: '#ffffff', mColor: '#ffffff', oColor: '#000022', oW: 1, sShow: true, sLen: 112, sTail: 20, sW: 1, sColor: '#ff5500', hub: 5, hubColor: '#ff5500' }));
         return D('Cockpit', '#000022', [], els);
       } },
-    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: the time at the top, with sixteen numbers and times (most with their own gauge) in a 4 x 4 grid below, and the date across the bottom.',
+    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: the time at the top, with sixteen numbers and times (most with their own gauge) in a 4 x 4 grid below, the days of the week and the date across the bottom.',
       build: function () {
         var X = 'f_dwlab', T = 'f_dwval', w = '#000000', g = '#555555';   // dark on white: easier to read in daylight on the transflective screen
         // the time (no box) sits above the grid, the date and weather below it, with the same room each side
@@ -123,8 +123,15 @@
             els.push(E('seggauge', gp));
           }
         });
-        // bottom: the Turkish date straight across in black, in the large pixel font (the weather is the TEMP cell above)
-        els.push(txt(140, 247, 'date', 'f_dwdate', w, { fmt: 'ddd D MMM', tr: true, upper: true, justify: 'C' }));
+        // the days of the week (Turkish, starting on Sunday) with a blue box round today: each box is its own layer that shows only on its day
+        var days = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'], names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        days.forEach(function (d, i) {
+          var dx = 56 + 28 * i;
+          els.push(txt(dx, 229, 'custom', X, w, { justify: 'C', text: d }),
+            E('shape', { name: 'Today box ' + d, kind: 'rect', x: dx, y: 229, w: 24, h: 16, fill: false, pen: 2, rad: 2, color: '#0055aa', ex: { show: "if {dow} == '" + names[i] + "' then true else false" } }));
+        });
+        // bottom: the Turkish date straight across in black, in the large pixel font
+        els.push(txt(140, 254, 'date', 'f_dwdate', w, { fmt: 'ddd D MMM', tr: true, upper: true, justify: 'C' }));
         return D('Data Wall', '#ffffff', GW.PIXEL_FONTS.map(function (f) { return GW.clone ? GW.clone(f) : JSON.parse(JSON.stringify(f)); }), els);
       } },
     { id: 'honeycomb', name: 'Honeycomb', blurb: 'Black on white: a big hexagon holds the time and date; twelve cells round it carry data; one black honeycomb grid runs off the screen.',
