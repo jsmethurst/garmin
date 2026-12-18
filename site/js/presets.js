@@ -98,23 +98,25 @@
           E('hands', { name: 'Hands', style: 'sword', hLen: 56, hW: 9, mLen: 92, mW: 7, hColor: '#ffffff', mColor: '#ffffff', oColor: '#000022', oW: 1, sShow: true, sLen: 112, sTail: 20, sW: 1, sColor: '#ff5500', hub: 5, hubColor: '#ff5500' }));
         return D('Cockpit', '#000022', [], els);
       } },
-    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: time (no seconds), date and twelve numbers each with its own gauge, plus weather and sun times.',
+    { id: 'datawall', name: 'Data Wall', blurb: 'Black on white for daylight, in a crisp pixel font: the time in a box at the centre, with fourteen numbers and times each with its own gauge around it, plus date and weather.',
       build: function () {
         var X = 'f_dwlab', T = 'f_dwval', w = '#000000', g = '#555555';   // dark on white: easier to read in daylight on the transflective screen
-        var els = [txt(140, 28, 'date', X, '#ff5500', { fmt: 'ddd DD MMM', upper: true }),
-          txt(140, 58, 'time', 'f_dwtim', w, { secs: false })];
-        var cells = [['HR', 'hr', '#aa0000'], ['STEPS', 'steps', '#0055aa'], ['CAL', 'calories', '#ff5500'],
-          ['FLOORS', 'floors', '#aa5500'], ['INT MIN', 'intMins', '#00aa00'], ['DIST KM', 'distance', '#0055aa'],
-          ['BATT %', 'battery', '#00aa00'], ['BODY', 'bodyBat', '#0055aa'], ['STRESS', 'stress', '#ff5500'],
-          ['DAY #', 'dayOfYear', '#5500aa'], ['MOON %', 'moonIllum', '#00aaaa'], ['ALT M', 'altitude', '#555555']];
-        cells.forEach(function (c, i) {
-          var cx = [72, 140, 208][i % 3], cy = 100 + Math.floor(i / 3) * 38;
-          els.push(txt(cx, cy - 11, 'custom', X, g, { justify: 'C', text: c[0] }), txt(cx, cy + 3, c[1], T, w, { justify: 'C' }),
-            E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 46, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: cy + 13, source: c[1], color: c[2], unlit: '#aaaaaa' }));
+        var els = [txt(140, 18, 'date', X, '#ff5500', { fmt: 'ddd DD MMM', upper: true }),
+          // the time box is static and drawn to fit the widest time (00:00 is as wide as 23:59: every digit has the same width)
+          E('shape', { name: 'Time box', kind: 'rect', x: 140, y: 140, w: 132, h: 60, fill: false, pen: 2, rad: 6, color: w }),
+          txt(140, 140, 'time', 'f_dwtim', w, { secs: false })];
+        // [label, source, colour, x, y, gauge?]
+        var cells = [['HR', 'hr', '#aa0000', 74, 52], ['STEPS', 'steps', '#0055aa', 140, 52], ['CAL', 'calories', '#ff5500', 206, 52],
+          ['FLOORS', 'floors', '#aa5500', 74, 90], ['INT MIN', 'intMins', '#00aa00', 140, 90], ['DIST KM', 'distance', '#0055aa', 206, 90],
+          ['BATT %', 'battery', '#00aa00', 37, 140], ['BODY', 'bodyBat', '#0055aa', 243, 140],
+          ['STRESS', 'stress', '#ff5500', 74, 190], ['DAY #', 'dayOfYear', '#5500aa', 140, 190], ['MOON %', 'moonIllum', '#00aaaa', 206, 190],
+          ['ALT M', 'altitude', '#555555', 74, 228], ['RISE', 'sunrise', null, 140, 228], ['SET', 'sunset', null, 206, 228]];
+        cells.forEach(function (c) {
+          var cx = c[3], cy = c[4];
+          els.push(txt(cx, cy - 11, 'custom', X, g, { justify: 'C', text: c[0] }), txt(cx, cy + 3, c[1], T, w, { justify: 'C' }));
+          if (c[2]) els.push(E('seggauge', { name: c[0] + ' gauge', shape: 'bar', n: 5, w: 46, h: 3, gap: 2, slant: 0, orient: 'h', dir: 'ltr', x: cx, y: cy + 13, source: c[1], color: c[2], unlit: '#aaaaaa' }));
         });
-        els.push(E('wxicon', { name: 'Weather icon', x: 76, y: 246, size: 22, mono: '#0055aa' }), txt(92, 246, 'temp', T, w, { justify: 'L', suffix: '°' }),
-          E('sunicon', { name: 'Sunrise icon', x: 160, y: 240, r: 4, kind: 'rise', color: '#aa5500' }), txt(170, 239, 'sunrise', X, w, { justify: 'L' }),
-          E('sunicon', { name: 'Sunset icon', x: 160, y: 255, r: 4, kind: 'set', color: '#ff5500' }), txt(170, 254, 'sunset', X, w, { justify: 'L' }));
+        els.push(E('wxicon', { name: 'Weather icon', x: 116, y: 262, size: 22, mono: '#0055aa' }), txt(132, 262, 'temp', T, w, { justify: 'L', suffix: '°' }));
         return D('Data Wall', '#ffffff', GW.PIXEL_FONTS.map(function (f) { return GW.clone ? GW.clone(f) : JSON.parse(JSON.stringify(f)); }), els);
       } },
     { id: 'honeycomb', name: 'Honeycomb', blurb: 'Black on white: a big hexagon holds the time and date; twelve cells round it carry data; one black honeycomb grid runs off the screen.',
